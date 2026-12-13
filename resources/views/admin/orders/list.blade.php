@@ -42,6 +42,7 @@
                                                     <select name="status" id="status" class="form-select">
                                                         <option value="">همه وضعیت‌ها</option>
                                                         <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>در انتظار پرداخت</option>
+                                                        <option value="failed" {{ request('status') == 'failed' ? 'selected' : '' }}>پرداخت ناموفق</option>
                                                         <option value="processing" {{ request('status') == 'processing' ? 'selected' : '' }}>در حال پردازش</option>
                                                         <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>تحویل داده شده</option>
                                                         <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>تکمیل شده</option>
@@ -195,6 +196,7 @@
                                 @php
                                     $statuses = [
                                         'pending'    => ['text' => 'در انتظار پرداخت', 'class' => 'bg-warning text-dark'],
+                                        'failed'     => ['text' => 'پرداخت ناموفق', 'class' => 'bg-danger'],
                                         'processing' => ['text' => 'در حال پردازش', 'class' => 'bg-info text-dark'],
                                         'delivered'  => ['text' => 'تحویل داده شده', 'class' => 'bg-primary'],
                                         'completed'  => ['text' => 'تکمیل شده', 'class' => 'bg-success'],
@@ -263,6 +265,7 @@
         // Define the status color and text mapping for client-side styling
         const statusColorClasses = {
             pending: { class: 'bg-warning', textColor: 'text-dark' },
+            failed: { class: 'bg-danger', textColor: 'text-white' },
             processing: { class: 'bg-info', textColor: 'text-dark' },
             delivered: { class: 'bg-primary', textColor: 'text-white' },
             completed: { class: 'bg-success', textColor: 'text-white' },

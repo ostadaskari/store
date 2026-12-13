@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Mail; // <-- NEW
 use App\Mail\OrderStatusUpdated;      // <-- NEW
@@ -140,7 +141,7 @@ class OrderController extends Controller
     {
         $request->validate([
             'order_id' => 'required|exists:orders,id',
-            'status' => 'required|string|in:pending,processing,delivered,completed,canceled',
+            'status' => 'required|string|in:pending,failed,processing,delivered,completed,canceled',
         ]);
 
         try {
@@ -148,6 +149,44 @@ class OrderController extends Controller
             $order = Order::with('user')->findOrFail($request->order_id);
             $oldStatus = $order->status;
             $newStatus = $request->status;
+
+            if (!$order->is_payment && in_array($newStatus, ['processing', 'delivered', 'completed'], true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'سفارش پرداخت‌نشده نمی‌تواند وارد مرحله پردازش یا تحویل شود.',
+                ], 409);
+            }
+
+            if ($newStatus === 'canceled') {
+                if ($order->is_payment) {
+                    return response()->json(['success' => false, 'message' => 'A paid order cannot be canceled until the authorized refund and reservation cancellation workflow is completed.'], 409);
+                }
+                try {
+                    $reservation = DB::connection('warehouse')->table('store_reservations')
+                        ->where('external_order_id', $order->id)->first();
+                } catch (\Throwable $e) {
+                    return response()->json(['success' => false, 'message' => 'Warehouse reservation state is unavailable; cancellation was not applied.'], 503);
+                }
+                if ($reservation && !in_array($reservation->state, ['released', 'fulfilled', 'canceled'], true)) {
+                    return response()->json(['success' => false, 'message' => 'This order has an active reservation. Use the authorized cancellation and refund workflow before changing its status.'], 409);
+                }
+            }
+
+            if (in_array($newStatus, ['delivered', 'completed'], true)) {
+                try {
+                    $reservation = DB::connection('warehouse')->table('store_reservations')
+                        ->where('external_order_id', $order->id)->first();
+                } catch (\Throwable $e) {
+                    if ($order->checkout_idempotency_key) {
+                        return response()->json(['success' => false, 'message' => 'Warehouse reservation state is unavailable; fulfillment status was not changed.'], 503);
+                    }
+                    $reservation = null;
+                }
+                if (($reservation || $order->checkout_idempotency_key)
+                    && ($order->warehouse_fulfillment_state !== 'fulfilled' || ($reservation && $reservation->state !== 'fulfilled'))) {
+                    return response()->json(['success' => false, 'message' => 'Warehouse fulfillment has not been fully synchronized for this order.'], 409);
+                }
+            }
 
             // Update the status in the database
             $order->status = $newStatus;
@@ -211,6 +250,7 @@ class OrderController extends Controller
     {
         return match ($status) {
             'pending' => 'در انتظار پرداخت',
+            'failed' => 'پرداخت ناموفق',
             'processing' => 'در حال پردازش',
             'delivered' => 'تحویل داده شده',
             'completed' => 'تکمیل شده',

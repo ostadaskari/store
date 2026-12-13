@@ -36,10 +36,7 @@ class CategoryController extends Controller
             ->with(['coverImage']);
 
         if ($request->input('in_stock', '1') === '1') {
-            $productQuery->whereHas('lots', function ($query) {
-                $query->where('lock', 0)
-                    ->where('qty_available', '>', 0);
-            });
+            $productQuery->whereStoreSellable();
         }
 
         $products = $productQuery

@@ -153,6 +153,41 @@
     font-size: 12px;
   }
 
+  .product-inquiry-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid rgba(13, 110, 82, .22);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f1fbf7, #e1f4ec);
+    color: #17684f;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  .product-inquiry-trigger:hover {
+    background: linear-gradient(135deg, #e4f6ee, #d2eee1);
+    border-color: rgba(13, 110, 82, .45);
+    box-shadow: 0 4px 12px rgba(23, 104, 79, .12);
+    transform: translateY(-1px);
+  }
+
+  .product-inquiry-trigger:focus-visible {
+    outline: 3px solid rgba(25, 135, 84, .3);
+    outline-offset: 2px;
+  }
+
+  .product-inquiry-trigger i {
+    font-size: 15px;
+  }
+
   .product-card .pro .down .box .off {
     background-color:#dc3545;
     color: white;

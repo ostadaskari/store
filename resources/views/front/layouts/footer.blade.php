@@ -111,7 +111,7 @@
                                     </div>
                                     <div class="modal-body">
                                         برای دریافت مشاوره خرید، لطفا با شماره زیر تماس بگیرید:<br>
-                                        <a href="tel:09966852565" class="btn btn-primary mt-2">📞 09966852565</a>
+                                        <a href="tel:09371426390" class="btn btn-primary mt-2">📞 09371426390</a>
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
@@ -130,7 +130,7 @@
                                     </div>
                                     <div class="modal-body">
                                         برای همکاری با ما لطفا با شماره زیر تماس بگیرید:<br>
-                                        <a href="tel:09371422926" class="btn btn-primary mt-2">📞 09371426390</a>
+                                        <a href="tel:09371426390" class="btn btn-primary mt-2">📞 09371426390</a>
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
@@ -147,21 +147,31 @@
                     </div>
 
                     <div class="tell">
-                        <div class="d-flex flex-row align-items-center">
-                            <svg width="18" height="18" fill="currentColor" class="bi bi-headset" viewBox="0 0 16 16">
-                                <path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5"/>
-                            </svg>
-                            <p class="mx-2">امور مشترکین :</p>
-                            <a href="tel:09371422926" class="text-decoration-none">09371426390</a>
-                        </div>
 
-                        <div class="d-flex flex-row align-items-center">
-                            <svg width="18" height="18" fill="currentColor" class="bi bi-telephone-inbound" viewBox="0 0 16 16">
-                                <path d="M15.854.146a.5.5 0 0 1 0 .708L11.707 5H14.5a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5v-4a.5.5 0 0 1 1 0v2.793L15.146.146a.5.5 0 0 1 .708 0m-12.2 1.182a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58zM1.884.511a1.745 1.745 0 0 1 2.612.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>
-                            </svg>
-                            <p class="mx-2">ارتباط با پشتیبانی :</p>
-                            <a href="tel:09371422926" class="text-decoration-none">09371426390</a>
-                        </div>
+                        <section class="business-hours-card" aria-label="ساعات پاسخگویی" dir="rtl">
+                            <h6 class="business-hours-title">ساعات پاسخگویی</h6>
+
+                            <div class="business-hours-row">
+                                <svg class="business-hours-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                    <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/>
+                                    <path d="M2.5 4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5zM11 7.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/>
+                                </svg>
+                                <p>هر روز از ساعت ۹ صبح تا ۴:۳۰ عصر</p>
+                            </div>
+
+                            <div class="business-hours-row business-hours-row--support">
+                                <svg class="business-hours-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                    <path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5"/>
+                                </svg>
+                                <p>ارتباط با پشتیبانی</p>
+                                <a href="tel:09371426390" class="business-hours-call" aria-label="تماس با پشتیبانی 09371426390">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M3.654 1.328a.678.678 0 0 0-1.015-.063L1.605 2.3c-.483.484-.661 1.169-.45 1.77a17.6 17.6 0 0 0 4.168 6.608 17.6 17.6 0 0 0 6.608 4.168c.601.211 1.286.033 1.77-.45l1.034-1.034a.678.678 0 0 0-.063-1.015l-2.307-1.794a.68.68 0 0 0-.58-.122l-2.19.547a1.75 1.75 0 0 1-1.657-.459L5.482 8.062a1.75 1.75 0 0 1-.46-1.657l.548-2.19a.68.68 0 0 0-.122-.58z"/>
+                                    </svg>
+                                    <span dir="ltr">0937 142 6390</span>
+                                </a>
+                            </div>
+                        </section>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 customer-services">
@@ -255,6 +265,43 @@
 
 <!-- SweetAlert2 -->
 <script src="{{asset('design/js/sweetalert2.all.min.js')}}"></script>
+<script>
+    (() => {
+        if (document.documentElement.dataset.productInquiryHandler === 'attached') return;
+        document.documentElement.dataset.productInquiryHandler = 'attached';
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('.product-inquiry-trigger');
+            if (!button) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (!window.Swal) return;
+
+            window.Swal.fire({
+                title: 'استعلام قیمت و موجودی',
+                html: `
+                    <div class="product-inquiry-popup" dir="rtl">
+                        <p>برای اطلاع از قیمت و موجودی این محصول با کارشناسان ما تماس بگیرید.</p>
+                        <a class="product-inquiry-call" href="tel:09371426390">تماس با ما</a>
+                        <a class="product-inquiry-number" href="tel:09371426390">09371426390</a>
+                        <div class="product-inquiry-hours">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar2-week" viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/>
+                              <path d="M2.5 4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5zM11 7.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/>
+                            </svg>
+                            <span>هر روز از ساعت ۹ صبح تا ۴:۳۰ عصر</span>
+                        </div>
+                    </div>`,
+                confirmButtonText: 'بستن',
+                showCloseButton: true,
+                buttonsStyling: true,
+                customClass: { popup: 'product-inquiry-swal' }
+            });
+        });
+    })();
+</script>
 <!-- js -->
 <script src="{{asset('design/js/main.js')}}"></script>
 @yield('script')

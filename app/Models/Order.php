@@ -15,6 +15,7 @@ class Order extends Model
         'is_delete' => 'boolean',
         'is_payment' => 'boolean',
         'payment_data' => 'array',
+        'warehouse_fulfilled_at' => 'datetime',
     ];
 
     public function user()
@@ -25,6 +26,16 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function paymentAttempts()
+    {
+        return $this->hasMany(PaymentAttempt::class);
+    }
+
+    public function refunds()
+    {
+        return $this->hasMany(Refund::class);
     }
 
     public function shipping()

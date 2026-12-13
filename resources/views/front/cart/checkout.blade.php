@@ -10,6 +10,7 @@
         {{-- The entire checkout process is wrapped in a form for AJAX submission --}}
         <form id="checkoutForm" action="{{ route('checkout.place_order') }}" method="POST">
             @csrf
+            <input type="hidden" name="checkout_idempotency_key" value="{{ $checkoutIdempotencyKey }}">
             <div class="row">
                 <div class="col-12 col-md-8 p-0">
                     <!-- title -->

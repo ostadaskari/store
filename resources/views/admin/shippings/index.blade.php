@@ -84,11 +84,14 @@
                     {{-- search --}}
                 <form class="mb-3" method="GET" action="{{ route('admin.shippings.index') }}">
                     <div class="position-relative">
-                        <button class="btn btn-success position-absolute start-0 pb-1" style="padding-top:5.29px;">جستجو</button>
-                        <svg width="20" height="20" fill="#985c01" class="bi bi-search position-absolute" style="right: 10px;top: 8px;z-index: 10;" viewBox="0 0 16 16">
-                            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
-                        </svg>
-                        <input name="q" class="form-control pe-5" placeholder="جستجو..." value="{{ $q }}">
+                        <button class="btn btn-success position-absolute end-0 pb-1" style="padding-top:5.29px;">
+                            بیاب
+                            <svg width="20" height="20" fill="#985c01" class="bi bi-search " style="" viewBox="0 0 16 16">
+                                <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+                            </svg>
+                        </button>
+
+                        <input name="q" class="form-control pe-5" placeholder="سرچ..." value="{{ $q }}">
                     </div>
                 </form>
 
@@ -130,10 +133,10 @@
                 </div>
 
                 {{ $shippings->withQueryString()->links() }}
-                </div>   
+                </div>
             </div>
 
-            
+
         </div>
     </div>
 @endsection

@@ -310,7 +310,7 @@
                 }
                 let tableHtml = `<table class="table table-bordered table-hover align-middle mb-0 text-center small"><thead class="table-primary"><tr><th>#</th><th>شماره فنی</th><th>سازنده</th><th>موجودی</th></tr></thead><tbody>`;
                 products.forEach((p, i) => {
-                    tableHtml += `<tr><td>${i + 1}</td><td class="fw-bold">${p.part_number}</td><td>${p.mfg || 'N/A'}</td><td>${p.available_qty || 0}</td></tr>`;
+                    tableHtml += `<tr><td>${i + 1}</td><td class="fw-bold">${p.part_number}</td><td>${p.mfg || 'N/A'}</td><td>${p.store_sellable_qty || 0}</td></tr>`;
                 });
                 tableHtml += `</tbody></table>`;
                 productTableContainerEl.innerHTML = tableHtml;

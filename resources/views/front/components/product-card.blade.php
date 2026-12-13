@@ -101,11 +101,11 @@
 
                 <div class="box">
                     <div class="text-danger Quantity-stock">
-                        {{ $product->available_qty ? 'موجودی: '.$product->available_qty.' عدد' : 'ناموجود' }}
+                        {{ $product->store_sellable_qty ? 'موجودی: '.$product->store_sellable_qty.' عدد' : 'ناموجود' }}
                     </div>
 
                     {{-- محصول هم باید موجودی داشته باشد هم قیمت معتبر (> 0) --}}
-                    @if($product->available_qty > 0 && $display && $display > 0)
+                    @if($product->store_sellable_qty > 0 && $display && $display > 0)
                         <form action="{{ route('cart.add', $product->id) }}" method="POST" class="quick-add-form">
                             @csrf
                             <input type="hidden" name="qty" value="1">
@@ -117,8 +117,9 @@
                             </button>
                         </form>
                     @else
-                        <button class="btnSvg opacity-50" disabled title="غیرقابل سفارش">
-                            <i class="bi bi-slash-circle text-secondary"></i>
+                        <button type="button" class="product-inquiry-trigger" aria-label="استعلام قیمت و موجودی">
+                            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                            <span>استعلام</span>
                         </button>
                     @endif
                 </div>

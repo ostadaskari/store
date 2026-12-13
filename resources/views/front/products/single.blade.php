@@ -219,7 +219,7 @@
                         <path fill-rule="evenodd" d="M10.854 8.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
                         <path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1m3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4zM2 5h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>
                     </svg>
-                    {{ $product->available_qty ? 'موجودی : '.$product->available_qty.' عدد' : 'ناموجود' }}
+                    {{ $product->store_sellable_qty ? 'موجودی : '.$product->store_sellable_qty.' عدد' : 'ناموجود' }}
                 </div>
 
                 @php
@@ -248,11 +248,11 @@
                     </div>
                 </div>
 
-                @if($product->available_qty > 0 && $display && $display > 0)
+                @if($product->store_sellable_qty > 0 && $display && $display > 0)
                     <form action="{{ route('cart.add', $product) }}" method="POST" class="formAddToCart w-100">
                         @csrf
                         <div class="qty-wrapper" style="display: none;">
-                            <input type="number" name="qty" min="1" max="{{ $product->available_qty }}" value="{{ $currentCartQty }}" autocomplete="off" class="product-qty-input-js">
+                            <input type="number" name="qty" min="1" max="{{ $product->store_sellable_qty }}" value="{{ $currentCartQty }}" autocomplete="off" class="product-qty-input-js">
                         </div>
 
                         <div class="cart-control d-flex justify-content-center align-items-center gap-2 mx-0">
