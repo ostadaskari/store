@@ -47,6 +47,8 @@
                                                         <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>تحویل داده شده</option>
                                                         <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>تکمیل شده</option>
                                                         <option value="canceled" {{ request('status') == 'canceled' ? 'selected' : '' }}>لغو شده</option>
+                                                        <option value="manual_review" {{ request('status') == 'manual_review' ? 'selected' : '' }}>نیازمند رسیدگی دستی</option>
+                                                        <option value="payment_conflict" {{ request('status') == 'payment_conflict' ? 'selected' : '' }}>تعارض پرداخت</option>
                                                     </select>
                                                 </div>
                                                 <div class="col-md-12">
@@ -201,6 +203,8 @@
                                         'delivered'  => ['text' => 'تحویل داده شده', 'class' => 'bg-primary'],
                                         'completed'  => ['text' => 'تکمیل شده', 'class' => 'bg-success'],
                                         'canceled'   => ['text' => 'لغو شده', 'class' => 'bg-danger'],
+                                        'manual_review' => ['text' => 'نیازمند رسیدگی دستی', 'class' => 'bg-warning text-dark'],
+                                        'payment_conflict' => ['text' => 'تعارض پرداخت ـ توقف ارسال', 'class' => 'bg-danger'],
                                     ];
                                 @endphp
                                 @forelse ($orders as $order)
@@ -218,6 +222,7 @@
                                                 data-current-status="{{ $order->status }}"
                                                 style="background-color: var(--bs-{{ $statuses[$order->status]['class'] ?? 'secondary' }}); color: {{ $order->status === 'pending' || $order->status === 'processing' ? 'black' : 'white' }}; border: 1px solid #ccc;"
                                                 onchange="updateOrderStatus(this)"
+                                                @if(in_array($order->status, ['manual_review', 'payment_conflict'], true)) disabled @endif
                                             >
                                                 @foreach($statuses as $value => $data)
                                                     <option
@@ -270,6 +275,8 @@
             delivered: { class: 'bg-primary', textColor: 'text-white' },
             completed: { class: 'bg-success', textColor: 'text-white' },
             canceled: { class: 'bg-danger', textColor: 'text-white' },
+            manual_review: { class: 'bg-warning', textColor: 'text-dark' },
+            payment_conflict: { class: 'bg-danger', textColor: 'text-white' },
         };
 
         /**

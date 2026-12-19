@@ -64,8 +64,10 @@ class GenerateSitemap extends Command
             });
 
         // Save file to public/sitemap.xml
-        $sitemap->writeToFile(public_path('sitemap.xml'));
+//        $sitemap->writeToFile(public_path('sitemap.xml'));
+        $sitemap->writeToFile('/home/rqnmlvmz/public_html/sitemap.xml');
 
-        $this->info('Sitemap successfully generated at public/sitemap.xml');
+//        $this->info('Sitemap successfully generated at public/sitemap.xml');
+        $this->info('Sitemap successfully generated at public_html/sitemap.xml');
     }
 }

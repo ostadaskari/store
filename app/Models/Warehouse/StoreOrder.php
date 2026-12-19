@@ -10,5 +10,5 @@ class StoreOrder extends Model
     protected $table = 'store_orders';
     protected $guarded = ['id'];
     public function items() { return $this->hasMany(StoreOrderItem::class, 'store_order_id'); }
-    public function reservation() { return $this->hasOne(StoreReservation::class, 'store_order_id'); }
+    public function reservations() { return $this->hasMany(StoreReservation::class, 'store_order_id')->orderByDesc('generation'); }
 }

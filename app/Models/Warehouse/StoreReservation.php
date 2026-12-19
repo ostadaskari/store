@@ -12,4 +12,5 @@ class StoreReservation extends Model
     protected $casts = ['payment_deadline_at' => 'datetime', 'paid_at' => 'datetime', 'last_reconciled_at' => 'datetime', 'released_at' => 'datetime', 'fulfilled_at' => 'datetime'];
 
     public function items() { return $this->hasMany(StoreReservationItem::class, 'reservation_id'); }
+    public function storeOrder() { return $this->belongsTo(StoreOrder::class, 'store_order_id'); }
 }

@@ -1350,3 +1350,22 @@ manageOrder
     cursor: not-allowed !important;
     opacity: 1 !important;
 }
+.btn-info,
+.btn-warning {
+    color: #17212f !important;
+}
+
+.btn-info:hover,
+.btn-warning:hover,
+.btn-info:focus,
+.btn-warning:focus {
+    color: #17212f !important;
+}
+
+.btn-info:disabled,
+.btn-warning:disabled,
+.btn-info.disabled,
+.btn-warning.disabled {
+    color: #343a40 !important;
+    opacity: .72;
+}

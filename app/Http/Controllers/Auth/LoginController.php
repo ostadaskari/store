@@ -61,7 +61,7 @@ class LoginController extends Controller
 
         // 1. Send SMS via SMS.ir
         try {
-            $templateId = env('SMSIR_TEMPLATE_ID');
+            $templateId = config('services.smsir.template');
             $parameters = [
                 ["name" => "Code", "value" => $code]
             ];
@@ -210,7 +210,7 @@ class LoginController extends Controller
 
         // 1. Send SMS via SMS.ir
         try {
-            $templateId = env('SMSIR_TEMPLATE_ID'); // از همان تمپلیت استفاده می‌کنیم
+            $templateId = config('services.smsir.template'); // از همان تمپلیت استفاده می‌کنیم
             $parameters = [
                 [
                  "name" => "Code",

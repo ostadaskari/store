@@ -12,9 +12,12 @@ class SmsIrService
 
     public function __construct()
     {
-        // خواندن صحیح کلید API از کانفیگ یا مستقیماً از .env
-        $this->apiKey = config('services.sms.key') ?? config('services.smsir.api_key') ?? env('SMSIR_API_KEY');
-        $this->apiUrl = 'https://api.sms.ir/v1/send/verify';
+        $this->apiKey = config('services.smsir.api_key');
+
+        $this->apiUrl = rtrim(
+                config('services.smsir.base_url'),
+                '/'
+            ) . '/v1/send/verify';
     }
 
     public function sendVerificationCode(string $mobile, string $code)
@@ -23,7 +26,7 @@ class SmsIrService
             'X-API-KEY' => $this->apiKey,
         ])->post($this->apiUrl, [
             'mobile' => $mobile,
-            'templateId' => config('services.sms.template'),
+            'templateId' => config('services.smsir.template'),
             'parameters' => [
                 ['name' => 'Code', 'value' => $code]
             ]

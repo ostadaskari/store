@@ -145,86 +145,26 @@ class OrderController extends Controller
         ]);
 
         try {
-            // Find the order and eagerly load the user
-            $order = Order::with('user')->findOrFail($request->order_id);
-            $oldStatus = $order->status;
             $newStatus = $request->status;
-
-            if (!$order->is_payment && in_array($newStatus, ['processing', 'delivered', 'completed'], true)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'سفارش پرداخت‌نشده نمی‌تواند وارد مرحله پردازش یا تحویل شود.',
-                ], 409);
+            $order = app(\App\Services\StoreOrderCoordinator::class)->updateCommercialStatus((int) $request->order_id, $newStatus);
+            try {
+                $this->sendEmailNotification($order, $newStatus);
+            } catch (\Throwable $mailError) {
+                \Log::warning('Order status committed; notification email failed.', ['order_id' => $order->id, 'error' => $mailError->getMessage()]);
             }
-
-            if ($newStatus === 'canceled') {
-                if ($order->is_payment) {
-                    return response()->json(['success' => false, 'message' => 'A paid order cannot be canceled until the authorized refund and reservation cancellation workflow is completed.'], 409);
-                }
-                try {
-                    $reservation = DB::connection('warehouse')->table('store_reservations')
-                        ->where('external_order_id', $order->id)->first();
-                } catch (\Throwable $e) {
-                    return response()->json(['success' => false, 'message' => 'Warehouse reservation state is unavailable; cancellation was not applied.'], 503);
-                }
-                if ($reservation && !in_array($reservation->state, ['released', 'fulfilled', 'canceled'], true)) {
-                    return response()->json(['success' => false, 'message' => 'This order has an active reservation. Use the authorized cancellation and refund workflow before changing its status.'], 409);
-                }
-            }
-
-            if (in_array($newStatus, ['delivered', 'completed'], true)) {
-                try {
-                    $reservation = DB::connection('warehouse')->table('store_reservations')
-                        ->where('external_order_id', $order->id)->first();
-                } catch (\Throwable $e) {
-                    if ($order->checkout_idempotency_key) {
-                        return response()->json(['success' => false, 'message' => 'Warehouse reservation state is unavailable; fulfillment status was not changed.'], 503);
-                    }
-                    $reservation = null;
-                }
-                if (($reservation || $order->checkout_idempotency_key)
-                    && ($order->warehouse_fulfillment_state !== 'fulfilled' || ($reservation && $reservation->state !== 'fulfilled'))) {
-                    return response()->json(['success' => false, 'message' => 'Warehouse fulfillment has not been fully synchronized for this order.'], 409);
-                }
-            }
-
-            // Update the status in the database
-            $order->status = $newStatus;
-            $order->save();
-
-            // Dispatch the email (wrapped in its own error handling for clean logging)
-            $this->sendEmailNotification($order, $newStatus);
-
-            // Return success response
             return response()->json([
                 'success' => true,
-                'message' => 'وضعیت سفارش با موفقیت به‌روزرسانی شد و ایمیل اطلاع‌رسانی ارسال گردید.',
+                'message' => 'وضعیت تجاری سفارش با کنترل رزرو و پرداخت به‌روزرسانی شد.',
                 'status_code' => $newStatus
             ]);
-
-        } catch (Exception $e) {
-            // Log the error for internal debugging
-            \Log::error('Order Status Update Error (Order ID: ' . $request->order_id . '): ' . $e->getMessage());
-
-            // Check if status changed before the error happened (which is true in your case)
-            $message = 'وضعیت سفارش با موفقیت به‌روزرسانی شد، اما خطایی در ارسال ایمیل رخ داد.';
-
-            // Revert the status if it failed before saving (though not likely in this scenario)
-            if (isset($order) && $order->isDirty('status')) {
-                // If the status was saved, we notify the user about the email failure only.
-                return response()->json([
-                    'success' => true, // We return true because the DB update worked
-                    'message' => $message . ' لطفا تنظیمات ایمیل را بررسی کنید.',
-                    'status_code' => $newStatus // Return the new status
-                ]);
-            }
-
-            // Fallback for general database error
+        } catch (\DomainException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'خطا در به‌روزرسانی وضعیت سفارش.',
-                'details' => $e->getMessage()
-            ], 500);
+                'message' => $e->getMessage(),
+            ], 409);
+        } catch (\Throwable $e) {
+            \Log::error('Order Status Update Error (Order ID: ' . $request->order_id . '): ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'خطا در به‌روزرسانی وضعیت سفارش.'], 503);
         }
     }
 
@@ -255,6 +195,8 @@ class OrderController extends Controller
             'delivered' => 'تحویل داده شده',
             'completed' => 'تکمیل شده',
             'canceled' => 'لغو شده',
+            'manual_review' => 'نیازمند رسیدگی دستی',
+            'payment_conflict' => 'تعارض پرداخت؛ fulfillment متوقف است',
             default => 'وضعیت نامشخص',
         };
     }

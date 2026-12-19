@@ -60,7 +60,7 @@ class RegisterController extends Controller
 
         // 1. Send SMS via SMS.ir
         try {
-            $templateId = env('SMSIR_TEMPLATE_ID');
+            $templateId = config('services.smsir.template');
             $parameters = [
                 ["name" => "Code", "value" => (string)$code]
             ];

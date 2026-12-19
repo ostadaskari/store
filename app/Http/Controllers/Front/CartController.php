@@ -14,11 +14,12 @@ use App\Models\Warehouse\StoreReservation;
 use App\Services\CartSnapshot;
 use App\Services\BehpardashtOutcome;
 use App\Services\StoreReservationService;
+use App\Services\StoreOrderCoordinator;
+use App\Services\BehpardashtGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use SoapClient;
 use Exception;
 use RuntimeException;
 use Illuminate\Support\Str;
@@ -265,7 +266,7 @@ class CartController extends Controller
                 app(StoreReservationService::class)->reserveOrder($existingByKey);
                 CartSnapshot::rememberOrderSnapshot((int) $existingByKey->id, $cartSessionFingerprint, $cartContentFingerprint);
             } catch (Throwable $e) {
-                Log::error('Retry could not finish warehouse reservation creation.', ['order_id' => $existingByKey->id, 'error' => $e->getMessage()]);
+                Log::error('Retry could not finish warehouse reservation creation.', ['order_id' => $existingByKey->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($e)]);
                 return response()->json(['status' => false, 'message' => 'ثبت سفارش در حال تکمیل است. چند لحظه بعد دوباره تلاش کنید.'], 503);
             }
             return response()->json([
@@ -341,7 +342,7 @@ class CartController extends Controller
             try {
                 app(StoreReservationService::class)->reserveOrder($order);
             } catch (Throwable $reservationException) {
-                Log::error('Order committed but warehouse reservation creation needs retry.', ['order_id' => $order->id, 'error' => $reservationException->getMessage()]);
+                Log::error('Order committed but warehouse reservation creation needs retry.', ['order_id' => $order->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($reservationException)]);
                 return response()->json(['status' => false, 'message' => 'سفارش ثبت شده و در حال رزرو موجودی است. چند لحظه بعد دوباره تلاش کنید.'], 503);
             }
             CartSnapshot::rememberOrderSnapshot((int) $order->id, $cartSessionFingerprint, $cartContentFingerprint);
@@ -361,12 +362,12 @@ class CartController extends Controller
                     app(StoreReservationService::class)->reserveOrder($racedOrder);
                     CartSnapshot::rememberOrderSnapshot((int) $racedOrder->id, $cartSessionFingerprint, $cartContentFingerprint);
                 } catch (Throwable $reservationException) {
-                    Log::error('Raced checkout could not finish warehouse reservation creation.', ['order_id' => $racedOrder->id, 'error' => $reservationException->getMessage()]);
+                    Log::error('Raced checkout could not finish warehouse reservation creation.', ['order_id' => $racedOrder->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($reservationException)]);
                     return response()->json(['status' => false, 'message' => 'ثبت سفارش در حال تکمیل است. چند لحظه بعد دوباره تلاش کنید.'], 503);
                 }
                 return response()->json(['status' => true, 'message' => 'این درخواست قبلاً ثبت شده است.', 'redirect' => url('checkout/payment?order_id=' . base64_encode($racedOrder->id))]);
             }
-            Log::error('Order Placement Failed: ' . $e->getMessage());
+            Log::error('Order Placement Failed: ' . \App\Services\DatabaseConnectionFailure::safeMessage($e));
             return response()->json([
                 'status'  => false,
                 'message' => 'خطا در ثبت نهایی سفارش. لطفا مجددا تلاش کنید.',
@@ -394,6 +395,14 @@ class CartController extends Controller
             return redirect()->route('cart.checkout')->with('error', "خطای امنیتی: سفارش برای کاربر فعلی نیست.");
         }
 
+        if ($order->payment_decision_state === 'conflict') {
+            if ($order->is_payment) CartSnapshot::clearIfUnchanged((int) $order->id);
+            return view('front.cart.payment_result', ['status' => 'pending', 'message' => 'وضعیت پرداخت سفارش نیازمند بررسی دستی است؛ پرداخت دیگری برای این سفارش آغاز نکنید.', 'order' => $order]);
+        }
+        if ($order->payment_decision_state === 'manual_release' && !$order->is_payment) {
+            return redirect()->route('cart.checkout')->with('error', 'رزرو قبلی با رسیدگی اپراتور آزاد شده است؛ برای پرداخت مجدد سفارش تازه ثبت کنید.');
+        }
+
         if ($order->is_payment) {
             CartSnapshot::clearIfUnchanged((int) $order->id);
             return redirect('cart')->with('success', 'پرداخت این سفارش قبلاً تایید شده است.');
@@ -402,7 +411,7 @@ class CartController extends Controller
         try {
             $reservation = app(StoreReservationService::class)->reserveOrder($order);
         } catch (Exception $e) {
-            Log::error('Warehouse reservation failed before Mellat redirect.', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+            Log::error('Warehouse reservation failed before Mellat redirect.', ['order_id' => $order->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($e)]);
             return redirect()->route('cart.checkout')->with('error', 'رزرو موجودی سفارش انجام نشد؛ پرداخت آغاز نشد.');
         }
         if ($reservation->state === 'released') {
@@ -420,7 +429,7 @@ class CartController extends Controller
             try {
                 app(StoreReservationService::class)->reserveOrder($order);
             } catch (Throwable $syncException) {
-                Log::warning('COD order status could not be synchronized to MegaBag yet.', ['order_id' => $order->id, 'error' => $syncException->getMessage()]);
+                Log::warning('COD order status could not be synchronized to MegaBag yet.', ['order_id' => $order->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($syncException)]);
             }
 
             // 🚀 دیسپچ کردن جاب نوتیفیکیشن برای پرداخت در محل
@@ -437,6 +446,11 @@ class CartController extends Controller
                 $userPassword = config('services.behpardasht.password');
                 [$attempt, $attemptCreated] = DB::transaction(function () use ($order, $reservation) {
                     Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                    $previousAttempt = PaymentAttempt::where('order_id', $order->id)->latest('id')->lockForUpdate()->first();
+                    if ($previousAttempt && $previousAttempt->verification_state === 'failed'
+                        && $previousAttempt->reservation_sync_state !== 'released') {
+                        return [null, false];
+                    }
                     $existingAttempt = PaymentAttempt::where('order_id', $order->id)
                         ->whereIn('request_state', ['initiating', 'redirected', 'uncertain'])
                         ->latest('id')->lockForUpdate()->first();
@@ -471,6 +485,9 @@ class CartController extends Controller
                 if ($attempt && $attempt->request_state === 'initiating' && !$attemptCreated) {
                     return view('front.cart.payment_result', ['status' => 'pending', 'message' => 'درخواست پرداخت در حال بررسی است؛ از ارسال مجدد خودداری کنید.', 'order' => $order]);
                 }
+                if (!$attempt) {
+                    return view('front.cart.payment_result', ['status' => 'pending', 'message' => 'آزادسازی تلاش قبلی هنوز در انبار تأیید نشده است؛ موجودی تا تکمیل هماهنگی حفظ می‌شود.', 'order' => $order]);
+                }
                 $orderId      = (int) $attempt->gateway_order_id;
                 $amountRial   = (int) ($order->total_amount * 10); // تومان به ریال
                 $localDate    = date('Ymd');
@@ -478,13 +495,6 @@ class CartController extends Controller
                 $additionalData = '';
                 $callBackUrl  = route('payment.behpardasht.callback');
                 $payerId      = 0;
-
-                $client = new SoapClient($this->getWsdlUrl(), [
-                    'encoding' => 'UTF-8',
-                    'trace'    => 1,
-                    'exceptions' => true,
-                    'connection_timeout' => 15
-                ]);
 
                 $parameters = [
                     'terminalId'     => $terminalId,
@@ -499,14 +509,15 @@ class CartController extends Controller
                     'payerId'        => $payerId,
                 ];
 
-                $result = $client->bpPayRequest($parameters);
-                $resData = explode(',', $result->return);
+                $gatewayResponse = app(BehpardashtGateway::class)->payRequest($parameters);
+                $resData = explode(',', $gatewayResponse);
 
                 $resCode = $resData[0];
 
                 if ($resCode == '0') {
                     $refId = $resData[1] ?? null;
                     if (!$refId) throw new RuntimeException('Mellat response omitted RefId.');
+                    app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'pay_request', (string) $resCode, [], ['ref_id' => (string) $refId]);
                     $attempt->ref_id = (string) $refId;
                     $attempt->request_state = 'redirected';
                     $attempt->redirected_at = now();
@@ -522,43 +533,37 @@ class CartController extends Controller
                     Log::error("Behpardasht PayRequest Error Code {$resCode}: {$errorMessage}");
 
                     $definitive = BehpardashtOutcome::isDefinitivePayRequestFailure((string) $resCode);
-                    $attempt->request_state = $definitive ? 'failed' : 'uncertain';
-                    $attempt->verification_state = $definitive ? 'failed' : 'uncertain';
-                    $attempt->gateway_response_code = (string) $resCode;
-                    $attempt->safe_response_details = ['pay_request_code' => (string) $resCode];
-                    $attempt->save();
+                    app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'pay_request', (string) $resCode, ['classified_definitive' => $definitive]);
                     if ($definitive) {
-                        $order->status = 'failed';
-                        $order->save();
+                        app(StoreOrderCoordinator::class)->decide((int) $order->id, (int) $attempt->id, 'failed', (string) $resCode,
+                            'Definitive PayRequest failure.', 'gateway');
                         session()->forget('checkout.idempotency');
-                        try {
-                            $released = app(StoreReservationService::class)->releaseDefinitivelyFailed(
-                                (int) $reservation->id,
-                                'Definitive Mellat pay request failure code ' . $resCode,
-                                'reservation-release:pay-request:' . $attempt->id
-                            );
-                            $attempt->reservation_sync_state = $released ? 'released' : 'retry';
-                            $attempt->save();
-                        } catch (Throwable $releaseException) {
-                            $attempt->reservation_sync_state = 'retry';
-                            $attempt->last_reconciled_at = now();
-                            $attempt->save();
-                            Log::warning('Definitive PayRequest failure release will retry.', ['payment_attempt_id' => $attempt->id, 'error' => $releaseException->getMessage()]);
-                        }
+                    } else {
+                        $attempt->request_state = 'uncertain';
+                        $attempt->verification_state = 'uncertain';
+                        $attempt->gateway_response_code = (string) $resCode;
+                        $attempt->safe_response_details = ['pay_request_code' => (string) $resCode];
+                        $attempt->save();
                     }
 
                     // بازگشت به صفحه تسویه‌حساب (checkout)
                     return redirect()->route('cart.checkout')->with('error', 'خطا در اتصال به درگاه به پرداخت: ' . $errorMessage);
                 }
 
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
                 if (isset($attempt)) {
-                    $attempt->request_state = 'uncertain';
-                    $attempt->verification_state = 'uncertain';
-                    $attempt->safe_response_details = ['request_error' => 'Gateway request outcome unknown'];
-                    $attempt->save();
+                    $freshAttempt = PaymentAttempt::find($attempt->id);
+                    if (!$freshAttempt || !in_array($freshAttempt->verification_state, ['succeeded', 'failed'], true)) {
+                        app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'pay_request_exception', null, ['error' => 'Gateway request outcome unknown']);
+                        if ($freshAttempt) {
+                            $freshAttempt->request_state = 'uncertain';
+                            $freshAttempt->verification_state = 'uncertain';
+                            $freshAttempt->safe_response_details = ['request_error' => 'Gateway request outcome unknown'];
+                            $freshAttempt->save();
+                        }
+                    }
                 }
-                Log::warning('Behpardasht request outcome uncertain.', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+                Log::warning('Behpardasht request outcome uncertain.', ['order_id' => $order->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($e)]);
                 return view('front.cart.payment_result', ['status' => 'pending', 'message' => 'وضعیت درخواست پرداخت مشخص نیست؛ موجودی تا بررسی وضعیت درگاه رزرو باقی می‌ماند.', 'order' => $order]);
             }
         }
@@ -586,37 +591,27 @@ class CartController extends Controller
             ]);
         }
 
+        // Persist callback identifiers before any Verify SOAP call. This records evidence only;
+        // it does not make a payment decision.
+        try {
+            app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'callback', (string) $resCode, [], [
+                'ref_id' => $refId, 'sale_order_id' => $saleOrderId, 'sale_reference_id' => $saleReferenceId,
+            ]);
+        } catch (Throwable $e) {
+            Log::warning('Payment callback identifiers could not be safely persisted.', ['payment_attempt_id' => $attempt->id, 'error' => \App\Services\DatabaseConnectionFailure::safeMessage($e)]);
+            return view('front.cart.payment_result', ['status' => 'pending', 'message' => 'اطلاعات بازگشتی درگاه نیازمند بررسی است؛ رزرو حفظ شد.', 'order' => $order]);
+        }
+
         if ($resCode != '0') {
             $errorMessage = $this->getBehpardashtErrorMessage($resCode);
             $definitive = BehpardashtOutcome::isDefinitiveCallbackFailure((string) $resCode);
-            $mayRelease = false;
-            DB::transaction(function () use ($attempt, $order, $resCode, $refId, $definitive, &$mayRelease) {
-                $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-                $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-                if ($lockedAttempt->verification_state === 'succeeded' || $lockedOrder->is_payment) return;
-                $lockedAttempt->callback_received_at = now();
-                $lockedAttempt->gateway_response_code = (string) $resCode;
-                $lockedAttempt->request_state = $definitive ? 'failed' : 'uncertain';
-                $lockedAttempt->verification_state = $definitive ? 'failed' : 'uncertain';
-                $lockedAttempt->safe_response_details = ['callback_code' => (string) $resCode, 'ref_id' => $refId];
-                $lockedAttempt->save();
-                if ($definitive) {
-                    $lockedOrder->status = 'canceled';
-                    $lockedOrder->is_payment = false;
-                    $lockedOrder->save();
-                    $mayRelease = true;
-                }
-            });
-            $attempt->refresh();
-            if ($mayRelease && $attempt->reservation_id) {
-                $released = app(StoreReservationService::class)->releaseDefinitivelyFailed(
-                    (int) $attempt->reservation_id,
-                    'Mellat callback definitively failed/canceled with code ' . $resCode,
-                    'reservation-release:callback:' . $attempt->id
-                );
-                $attempt->reservation_sync_state = $released ? 'released' : 'retry';
-                $attempt->save();
-                if ($released) session()->forget('checkout.idempotency');
+            if ($definitive) {
+                app(StoreOrderCoordinator::class)->decide((int) $order->id, (int) $attempt->id, 'failed', (string) $resCode,
+                    'Definitive callback failure.', 'gateway');
+                session()->forget('checkout.idempotency');
+            } else {
+                $attempt->request_state = 'uncertain'; $attempt->verification_state = 'uncertain';
+                $attempt->gateway_response_code = (string) $resCode; $attempt->save();
             }
 
             return view('front.cart.payment_result', [
@@ -632,12 +627,6 @@ class CartController extends Controller
             $userName     = config('services.behpardasht.username');
             $userPassword = config('services.behpardasht.password');
 
-            $client = new SoapClient($this->getWsdlUrl(), [
-                'encoding' => 'UTF-8',
-                'trace'    => 1,
-                'exceptions' => true,
-            ]);
-
             $parameters = [
                 'terminalId'      => $terminalId,
                 'userName'        => $userName,
@@ -647,49 +636,21 @@ class CartController extends Controller
                 'saleReferenceId' => (int) $saleReferenceId
             ];
 
-            $verifySettleResult = $client->bpVerifySettleRequest($parameters);
-            $verifyResCode = $verifySettleResult->return;
+            $verifyResCode = app(BehpardashtGateway::class)->verifySettle($parameters);
+            app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'verify', (string) $verifyResCode, [], [
+                'sale_order_id' => $saleOrderId, 'sale_reference_id' => $saleReferenceId, 'ref_id' => $refId,
+            ]);
 
             if ($verifyResCode == '0' || $verifyResCode == '43' || $verifyResCode == '45') {
-
-                $notify = false;
-                DB::transaction(function () use ($attempt, $order, $saleReferenceId, $verifyResCode, &$notify) {
-                    $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-                    $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-                    $notify = $lockedAttempt->verification_state !== 'succeeded';
-                    $lockedAttempt->callback_received_at = $lockedAttempt->callback_received_at ?: now();
-                    $lockedAttempt->verification_state = 'succeeded';
-                    $lockedAttempt->settlement_state = (string) $verifyResCode === '45' ? 'settled' : 'verified';
-                    $lockedAttempt->gateway_response_code = (string) $verifyResCode;
-                    $lockedAttempt->sale_reference_id = (string) $saleReferenceId;
-                    $lockedAttempt->verified_at = $lockedAttempt->verified_at ?: now();
-                    $lockedAttempt->safe_response_details = ['verify_settle_code' => (string) $verifyResCode, 'ref_id' => $lockedAttempt->ref_id];
-                    $lockedAttempt->reservation_sync_state = 'pending';
-                    $lockedAttempt->save();
-                    $lockedOrder->is_payment = true;
-                    $lockedOrder->status = 'processing';
-                    $lockedOrder->transaction_id = (string) $saleReferenceId;
-                    $lockedOrder->payment_data = ['gateway' => 'behpardasht', 'attempt_id' => $lockedAttempt->id, 'verify_settle_code' => (string) $verifyResCode, 'sale_reference_id' => (string) $saleReferenceId];
-                    $lockedOrder->save();
-                    if ($notify && !$lockedAttempt->notification_dispatched_at) {
-                        $lockedAttempt->notification_dispatched_at = now();
-                        $lockedAttempt->save();
-                    } else {
-                        $notify = false;
-                    }
-                });
-
-                try {
-                    if (!$attempt->reservation_id) throw new RuntimeException('Verified payment has no synchronized warehouse reservation reference.');
-                    app(StoreReservationService::class)->confirmPaid((int) $attempt->reservation_id, 'reservation-paid:payment-attempt:' . $attempt->id);
-                    $attempt->reservation_sync_state = 'confirmed';
-                    $attempt->save();
-                } catch (Exception $syncException) {
-                    $attempt->reservation_sync_state = 'retry';
-                    $attempt->last_reconciled_at = now();
-                    $attempt->reconciliation_retry_count++;
-                    $attempt->save();
-                    Log::error('Verified payment could not be synchronized to MegaBag; retry retained.', ['payment_attempt_id' => $attempt->id, 'error' => $syncException->getMessage()]);
+                $notify = !$attempt->notification_dispatched_at && $attempt->verification_state !== 'succeeded';
+                $attempt->sale_reference_id = (string) $saleReferenceId;
+                $attempt->settlement_state = (string) $verifyResCode === '45' ? 'settled' : 'verified';
+                $attempt->save();
+                $decision = app(StoreOrderCoordinator::class)->decide((int) $order->id, (int) $attempt->id, 'paid', (string) $verifyResCode,
+                    'Mellat VerifySettle success.', 'gateway');
+                if ($notify && !$decision['conflict']) {
+                    $attempt->refresh(); $attempt->notification_dispatched_at = now(); $attempt->save();
+                    SendOrderNotificationsJob::dispatch($order);
                 }
 
                 CartSnapshot::clearIfUnchanged((int) $order->id);
@@ -706,34 +667,13 @@ class CartController extends Controller
             } else {
                 $errorMessage = $this->getBehpardashtErrorMessage($verifyResCode);
                 $definitive = BehpardashtOutcome::isDefinitiveVerificationFailure((string) $verifyResCode);
-                $mayRelease = false;
-                DB::transaction(function () use ($attempt, $order, $verifyResCode, $definitive, &$mayRelease) {
-                    $lockedOrder = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-                    $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-                    if ($lockedAttempt->verification_state === 'succeeded' || $lockedOrder->is_payment) return;
-                    $lockedAttempt->callback_received_at = now();
-                    $lockedAttempt->gateway_response_code = (string) $verifyResCode;
-                    $lockedAttempt->request_state = $definitive ? 'failed' : 'uncertain';
-                    $lockedAttempt->verification_state = $definitive ? 'failed' : 'uncertain';
-                    $lockedAttempt->safe_response_details = ['verify_settle_code' => (string) $verifyResCode];
-                    $lockedAttempt->save();
-                    if ($definitive) {
-                        $lockedOrder->status = 'failed';
-                        $lockedOrder->is_payment = false;
-                        $lockedOrder->save();
-                        $mayRelease = true;
-                    }
-                });
-                $attempt->refresh();
-                if ($mayRelease && $attempt->reservation_id) {
-                    $released = app(StoreReservationService::class)->releaseDefinitivelyFailed(
-                        (int) $attempt->reservation_id,
-                        'Mellat verify-settle definitive failure code ' . $verifyResCode,
-                        'reservation-release:verify:' . $attempt->id
-                    );
-                    $attempt->reservation_sync_state = $released ? 'released' : 'retry';
-                    $attempt->save();
-                    if ($released) session()->forget('checkout.idempotency');
+                if ($definitive) {
+                    app(StoreOrderCoordinator::class)->decide((int) $order->id, (int) $attempt->id, 'failed', (string) $verifyResCode,
+                        'Definitive Mellat VerifySettle failure.', 'gateway');
+                    session()->forget('checkout.idempotency');
+                } else {
+                    $attempt->request_state = 'uncertain'; $attempt->verification_state = 'uncertain';
+                    $attempt->gateway_response_code = (string) $verifyResCode; $attempt->save();
                 }
 
                 return view('front.cart.payment_result', [
@@ -744,13 +684,19 @@ class CartController extends Controller
                 ]);
             }
 
-        } catch (Exception $e) {
-            $attempt->request_state = 'uncertain';
-            $attempt->verification_state = 'uncertain';
-            $attempt->safe_response_details = ['verify_error' => 'Gateway verification outcome unknown'];
-            $attempt->callback_received_at = $attempt->callback_received_at ?: now();
-            $attempt->save();
-            Log::error('Behpardasht VerifySettle Exception: ' . $e->getMessage());
+        } catch (Throwable $e) {
+            $freshAttempt = PaymentAttempt::find($attempt->id);
+            if (!$freshAttempt || !in_array($freshAttempt->verification_state, ['succeeded', 'failed'], true)) {
+                app(StoreOrderCoordinator::class)->recordObservation((int) $order->id, (int) $attempt->id, 'verify_exception', null, ['error' => 'Gateway verification outcome unknown']);
+                if ($freshAttempt) {
+                    $freshAttempt->request_state = 'uncertain';
+                    $freshAttempt->verification_state = 'uncertain';
+                    $freshAttempt->safe_response_details = ['verify_error' => 'Gateway verification outcome unknown'];
+                    $freshAttempt->callback_received_at = $freshAttempt->callback_received_at ?: now();
+                    $freshAttempt->save();
+                }
+            }
+            Log::error('Behpardasht VerifySettle Exception: ' . \App\Services\DatabaseConnectionFailure::safeMessage($e));
             return view('front.cart.payment_result', [
                 'status'  => 'error',
                 'message' => 'خطای غیرمنتظره در تایید تراکنش بانکی. در صورت کسر وجه ظرف ۷۲ ساعت به حساب شما بازخواهد گشت.',

@@ -9,10 +9,11 @@ use App\Models\PaymentReconciliationLog;
 use App\Models\Warehouse\StoreReservation;
 use App\Services\BehpardashtOutcome;
 use App\Services\StoreReservationService;
+use App\Services\StoreOrderCoordinator;
+use App\Services\BehpardashtGateway;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use SoapClient;
 use Throwable;
 
 class ReconcileStorePayments extends Command
@@ -20,8 +21,9 @@ class ReconcileStorePayments extends Command
     protected $signature = 'store-orders:reconcile-payments';
     protected $description = 'Reconcile expired Mellat payment attempts and retry warehouse reservation synchronization.';
 
-    public function handle(StoreReservationService $reservations): int
+    public function handle(StoreReservationService $reservations, StoreOrderCoordinator $coordinator): int
     {
+        $coordinator->retryPendingOutbox();
         $this->retryMissingReservations($reservations);
 
         PaymentAttempt::with('order')
@@ -30,11 +32,13 @@ class ReconcileStorePayments extends Command
                     ->orWhereIn('verification_state', ['pending', 'uncertain']);
             })
             ->orderBy('id')
-            ->chunkById(100, function ($attempts) use ($reservations) {
+            ->chunkById(100, function ($attempts) use ($reservations, $coordinator) {
                 foreach ($attempts as $attempt) {
-                    $this->reconcileOne($attempt, $reservations);
+                    $this->reconcileOne($attempt, $reservations, $coordinator);
                 }
             });
+
+        $coordinator->retryPendingOutbox();
 
         return self::SUCCESS;
     }
@@ -56,7 +60,7 @@ class ReconcileStorePayments extends Command
                         $reservations->reserveOrder($order);
                     } catch (Throwable $exception) {
                         $result = 'retry';
-                        $error = mb_substr($exception->getMessage(), 0, 4000);
+                        $error = mb_substr(\App\Services\DatabaseConnectionFailure::safeMessage($exception), 0, 4000);
                         Log::warning('Checkout reservation creation will retry.', ['order_id' => $order->id, 'error' => $error]);
                     }
                     DB::table('checkout_reservation_reconciliation_logs')->insert([
@@ -71,7 +75,7 @@ class ReconcileStorePayments extends Command
             });
     }
 
-    private function reconcileOne(PaymentAttempt $attempt, StoreReservationService $reservations): void
+    private function reconcileOne(PaymentAttempt $attempt, StoreReservationService $reservations, StoreOrderCoordinator $coordinator): void
     {
         $startedAt = now();
         $retryCountBefore = (int) $attempt->reconciliation_retry_count;
@@ -81,30 +85,47 @@ class ReconcileStorePayments extends Command
         $details = [];
 
         try {
-            if ($attempt->verification_state === 'succeeded') {
+            $storedPayRequestCode = DB::table('payment_attempt_observations')
+                ->where('payment_attempt_id', $attempt->id)->where('observation_type', 'pay_request')
+                ->whereNotNull('response_code')->orderByDesc('id')->value('response_code');
+            $storedCallbackCode = DB::table('payment_attempt_observations')
+                ->where('payment_attempt_id', $attempt->id)->where('observation_type', 'callback')
+                ->whereNotNull('response_code')->orderByDesc('id')->value('response_code');
+            if ($attempt->verification_state !== 'succeeded' && $storedCallbackCode
+                && BehpardashtOutcome::isDefinitiveCallbackFailure((string) $storedCallbackCode)) {
+                $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'failed', (string) $storedCallbackCode,
+                    'Recovering a persisted definitive callback failure observation.', 'scheduler');
+                $attempt->refresh();
+                $attempt->last_reconciled_at = now(); $attempt->reconciliation_retry_count++;
+                $attempt->save();
+                $result = $decision['conflict'] ? 'payment_conflict' : 'callback_failure_released';
+            } elseif ($attempt->verification_state !== 'succeeded' && $storedPayRequestCode
+                && BehpardashtOutcome::isDefinitivePayRequestFailure((string) $storedPayRequestCode)) {
+                $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'failed', (string) $storedPayRequestCode,
+                    'Recovering a persisted definitive PayRequest failure observation.', 'scheduler');
+                $attempt->refresh();
+                $attempt->last_reconciled_at = now(); $attempt->reconciliation_retry_count++;
+                $attempt->save();
+                $result = $decision['conflict'] ? 'payment_conflict' : 'pay_request_failure_released';
+            } elseif ($attempt->verification_state === 'succeeded') {
                 if (!$attempt->reservation_id) throw new \RuntimeException('Verified payment has no reservation reference.');
-                $reservations->confirmPaid((int) $attempt->reservation_id, 'reservation-paid:payment-attempt:' . $attempt->id);
-                $attempt->reservation_sync_state = 'confirmed';
+                $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'paid', $attempt->gateway_response_code, 'Retry verified payment synchronization.', 'scheduler');
                 $attempt->last_reconciled_at = now();
                 $attempt->reconciliation_retry_count++;
                 $attempt->save();
                 $result = 'reservation_confirmed';
-                $this->dispatchNotificationOnce($attempt);
+                if (!$decision['conflict']) $this->dispatchNotificationOnce($attempt);
             } elseif ($attempt->verification_state === 'failed' && $attempt->reservation_id) {
                 $freshAttempt = PaymentAttempt::with('order')->findOrFail($attempt->id);
                 if ($freshAttempt->verification_state === 'succeeded' || optional($freshAttempt->order)->is_payment) {
                     $result = 'paid_state_prevented_release';
                 } else {
-                    $released = $reservations->releaseDefinitivelyFailed(
-                        (int) $attempt->reservation_id,
-                        'Previously recorded definitive gateway failure.',
-                        'reservation-release:reconciliation:' . $attempt->id
-                    );
-                    $attempt->reservation_sync_state = $released ? 'released' : 'retry';
+                    $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'failed', $attempt->gateway_response_code,
+                        'Previously recorded definitive gateway failure.', 'scheduler');
                     $attempt->last_reconciled_at = now();
                     $attempt->reconciliation_retry_count++;
                     $attempt->save();
-                    $result = 'reservation_released';
+                    $result = $decision['conflict'] ? 'payment_conflict' : 'reservation_released';
                 }
             } else {
                 $reservation = $attempt->reservation_id
@@ -125,50 +146,21 @@ class ReconcileStorePayments extends Command
                 } else {
                     $responseCode = $this->retryExistingVerification($attempt);
                     $details['verify_settle_code'] = $responseCode;
+                    $coordinator->recordObservation((int) $attempt->order_id, (int) $attempt->id, 'scheduled_verify', $responseCode, $details);
 
                     if (BehpardashtOutcome::isSuccess($responseCode)) {
-                        $this->persistVerifiedPayment($attempt, $responseCode);
-                        $reservations->confirmPaid((int) $attempt->reservation_id, 'reservation-paid:payment-attempt:' . $attempt->id);
+                        $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'paid', $responseCode, 'Mellat VerifySettle succeeded during reconciliation.', 'scheduler');
                         $attempt->refresh();
-                        $attempt->reservation_sync_state = 'confirmed';
                         $attempt->last_reconciled_at = now();
                         $attempt->reconciliation_retry_count++;
                         $attempt->save();
-                        $result = 'payment_verified_and_reservation_confirmed';
-                        $this->dispatchNotificationOnce($attempt);
+                        $result = $decision['conflict'] ? 'payment_conflict' : 'payment_verified_and_reservation_confirmed';
+                        if (!$decision['conflict']) $this->dispatchNotificationOnce($attempt);
                     } elseif (BehpardashtOutcome::isDefinitiveVerificationFailure($responseCode)) {
-                        $failureMayRelease = false;
-                        DB::transaction(function () use ($attempt, $responseCode): void {
-                            $order = Order::whereKey($attempt->order_id)->lockForUpdate()->firstOrFail();
-                            $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-                            if ($lockedAttempt->verification_state !== 'succeeded' && !$order->is_payment) {
-                                $lockedAttempt->verification_state = 'failed';
-                                $lockedAttempt->request_state = 'failed';
-                                $lockedAttempt->gateway_response_code = $responseCode;
-                                $lockedAttempt->reservation_sync_state = 'pending';
-                                $lockedAttempt->last_reconciled_at = now();
-                                $lockedAttempt->save();
-                                if (!$order->is_payment) {
-                                    $order->status = 'failed';
-                                    $order->save();
-                                }
-                            }
-                        });
-                        $attempt->refresh();
-                        $orderNow = Order::find($attempt->order_id);
-                        $failureMayRelease = $attempt->verification_state === 'failed' && (!$orderNow || !$orderNow->is_payment);
-                        if ($failureMayRelease) {
-                            $released = $reservations->releaseDefinitivelyFailed(
-                                (int) $attempt->reservation_id,
-                                'Mellat verification definitively failed with code ' . $responseCode,
-                                'reservation-release:gateway-reconcile:' . $attempt->id
-                            );
-                            $attempt->reservation_sync_state = $released ? 'released' : 'retry';
-                            $attempt->save();
-                            $result = $released ? 'definitive_failure_released' : 'reservation_release_not_applied';
-                        } else {
-                            $result = 'paid_state_prevented_release';
-                        }
+                        $decision = $coordinator->decide((int) $attempt->order_id, (int) $attempt->id, 'failed', $responseCode,
+                            'Definitive Mellat VerifySettle failure during reconciliation.', 'scheduler');
+                        $attempt->refresh(); $attempt->last_reconciled_at = now(); $attempt->save();
+                        $result = $decision['conflict'] ? 'payment_conflict' : 'definitive_failure_released';
                     } else {
                         $result = 'unknown';
                     }
@@ -176,11 +168,16 @@ class ReconcileStorePayments extends Command
             }
         } catch (Throwable $exception) {
             $result = 'retry';
-            $error = mb_substr($exception->getMessage(), 0, 4000);
+            $error = mb_substr(\App\Services\DatabaseConnectionFailure::safeMessage($exception), 0, 4000);
             $attempt->last_reconciled_at = now();
             $attempt->reconciliation_retry_count++;
-            $attempt->reservation_sync_state = $attempt->verification_state === 'succeeded' ? 'retry' : $attempt->reservation_sync_state;
             $attempt->save();
+            try {
+                $coordinator->recordObservation((int) $attempt->order_id, (int) $attempt->id, 'scheduled_reconcile_exception', null,
+                    ['error' => 'Gateway or warehouse reconciliation failed; payment state remains unresolved.']);
+            } catch (Throwable $observationException) {
+                Log::warning('Unable to persist reconciliation observation.', ['payment_attempt_id' => $attempt->id]);
+            }
             Log::warning('Store payment reconciliation will retry.', ['payment_attempt_id' => $attempt->id, 'error' => $error]);
         }
 
@@ -201,12 +198,7 @@ class ReconcileStorePayments extends Command
 
     private function retryExistingVerification(PaymentAttempt $attempt): string
     {
-        $client = new SoapClient(config('services.behpardasht.wsdl'), [
-            'encoding' => 'UTF-8',
-            'exceptions' => true,
-            'connection_timeout' => 15,
-        ]);
-        $response = $client->bpVerifySettleRequest([
+        return app(BehpardashtGateway::class)->verifySettle([
             'terminalId' => config('services.behpardasht.terminal_id'),
             'userName' => config('services.behpardasht.username'),
             'userPassword' => config('services.behpardasht.password'),
@@ -215,28 +207,6 @@ class ReconcileStorePayments extends Command
             'saleReferenceId' => (int) $attempt->sale_reference_id,
         ]);
 
-        return (string) $response->return;
-    }
-
-    private function persistVerifiedPayment(PaymentAttempt $attempt, string $code): void
-    {
-        DB::transaction(function () use ($attempt, $code) {
-            $order = Order::whereKey($attempt->order_id)->lockForUpdate()->firstOrFail();
-            $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-            $lockedAttempt->verification_state = 'succeeded';
-            $lockedAttempt->settlement_state = $code === '45' ? 'settled' : 'verified';
-            $lockedAttempt->gateway_response_code = $code;
-            $lockedAttempt->verified_at = $lockedAttempt->verified_at ?: now();
-            $lockedAttempt->reservation_sync_state = 'pending';
-            $lockedAttempt->last_reconciled_at = now();
-            $lockedAttempt->reconciliation_retry_count++;
-            $lockedAttempt->save();
-            $order->is_payment = true;
-            $order->status = 'processing';
-            $order->transaction_id = $lockedAttempt->sale_reference_id;
-            $order->payment_data = ['gateway' => 'behpardasht', 'attempt_id' => $lockedAttempt->id, 'verify_settle_code' => $code, 'sale_reference_id' => $lockedAttempt->sale_reference_id];
-            $order->save();
-        });
     }
 
     private function dispatchNotificationOnce(PaymentAttempt $attempt): void

@@ -20,9 +20,10 @@ return [
     ],
     'smsir' => [
         'api_key' => env('SMSIR_API_KEY'),
-        'secret'  => env('SMSIR_SECRET'),
-        'base_url'=> env('SMSIR_BASE_URL'), // e.g. https://api.sms.ir
+        'base_url' => env('SMSIR_BASE_URL', 'https://api.sms.ir'),
         'line_number' => env('SMSIR_LINE_NUMBER'),
+        'template' => env('SMSIR_TEMPLATE_ID'),
+        'template_order' => env('SMSIR_TEMPLATE_ORDER_ID'),
     ],
     'behpardasht' => [
         'terminal_id' => env('BEHPARDASHT_TERMINAL_ID'),
@@ -30,6 +31,11 @@ return [
         'password'    => env('BEHPARDASHT_PASSWORD'),
         'wsdl'          => env('BEHPARDASHT_WSDL', 'https://bpm.shaparak.ir/pgwchannel/services/pgw?wsdl'),
         'start_pay_url' => env('BEHPARDASHT_START_PAY_URL', 'https://bpm.shaparak.ir/pgwchannel/startpay.mellat'),
+    ],
+
+    'store_coordinator' => [
+        'token' => env('STORE_COORDINATOR_TOKEN'),
+        'stale_minutes' => env('STORE_RESERVATION_STALE_MINUTES', 60),
     ],
 
 

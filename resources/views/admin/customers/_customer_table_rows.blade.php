@@ -13,7 +13,7 @@
         </td>
         <td>{{ jdate($value->created_at)->format('Y/m/d H:i') }}</td>
         <td class="d-flex flex-row justify-content-center gap-2">
-            <a href="{{ route('admin.customers.addresses', $value->id) }}" class="btn btn-sm btn-info text-white" title="مشاهده آدرس‌ها">آدرس‌ها</a>
+            <a href="{{ route('admin.customers.addresses', $value->id) }}" class="btn btn-sm btn-info" title="مشاهده آدرس‌ها">آدرس‌ها</a>
 
             {{-- Assuming 'admin.customers.delete' route is defined --}}
             <a href="{{ route('admin.customers.delete', $value->id) }}" class="btn btn-sm btn-danger" onclick="return confirm('آیا مطمئن هستید که می‌خواهید این مشتری را حذف کنید؟')" title="حذف مشتری">حذف</a>
