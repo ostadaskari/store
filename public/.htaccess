@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Keep the public host canonical. The forwarded-proto check avoids redirect
+    # loops when HTTPS terminates at a hosting proxy.
+    RewriteCond %{HTTP_HOST} ^www\.shirazchip\.ir$ [NC]
+    RewriteRule ^ https://shirazchip.ir%{REQUEST_URI} [R=301,L,NE]
+    RewriteCond %{HTTP_HOST} ^shirazchip\.ir$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://shirazchip.ir%{REQUEST_URI} [R=301,L,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

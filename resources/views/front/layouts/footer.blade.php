@@ -141,7 +141,7 @@
 
                     </div>
                 </div>
-                <div class="col-6 col-md-3 customer-services">
+                <div class="col-12 col-sm-6 col-md-3 customer-services">
                     <div class="borderFooterDiv d-flex flex-row align-items-center w-100">
                         <h5>پشتیبانی</h5>
                     </div>
@@ -227,6 +227,20 @@
             </div>
         </div>
     </div>
+    @if (request()->routeIs('home', 'categories.index'))
+        <div class="sc-icon-credits">
+            طراحی آیکون‌ها در <a href="https://www.flaticon.com/">Flaticon</a>
+            <bdi dir="ltr">
+                <a href="https://www.flaticon.com/free-icon/chip_1670835">Magnific</a>,
+                <a href="https://www.flaticon.com/free-icon/circuit-board_4350670">surang</a>,
+                <a href="https://www.flaticon.com/free-icon/resistor_16806542">Vectors Tank</a>,
+                <a href="https://www.flaticon.com/free-icon/led_2231268">Smashicons</a>,
+                <a href="https://www.flaticon.com/free-icon/sensor_9749787">Marz Gallery</a>,
+                <a href="https://www.flaticon.com/free-icon/connector-cable_17139507">Kise1ki</a>,
+                <a href="https://www.flaticon.com/free-icon/fuse_11972789">Iconcity</a>
+            </bdi>
+        </div>
+    @endif
     <div  class="copyright">
         کلیه حقوق برای شرکت
         <b data-v-11bd7140="" class="copyright__company">
@@ -304,6 +318,9 @@
 </script>
 <!-- js -->
 <script src="{{asset('design/js/main.js')}}"></script>
+@if (request()->routeIs('home'))
+    <script src="{{ asset('design/js/category-drag-scroll.js') }}?v=1"></script>
+@endif
 @yield('script')
 
 

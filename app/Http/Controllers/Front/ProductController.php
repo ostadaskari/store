@@ -11,6 +11,7 @@ use App\Models\Review; // 🌟 اضافه کردن مدل Review
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use App\Support\SeoUrl;
 
 class ProductController extends Controller
 {
@@ -28,6 +29,8 @@ class ProductController extends Controller
             'images',
             'category',
             'price',
+            'seo',
+            'information',
             'featureValues.feature',
             'pdfs'
         ]);
@@ -67,6 +70,80 @@ class ProductController extends Controller
         $cartItem = \Cart::get($product->id);
         $currentCartQty = $cartItem ? $cartItem->quantity : 1;
 
+        $productName = trim((string) ($product->information?->title ?: $product->part_number));
+        $plainDescription = trim(strip_tags((string) ($product->information?->description ?? '')));
+        $fallbackProductTitle = $productName === trim((string) $product->part_number)
+            ? $productName
+            : $productName . ' (' . $product->part_number . ')';
+        $seoTitle = trim((string) ($product->seo?->meta_title ?? '')) ?: $fallbackProductTitle . ' | شیرازچیپ';
+        $seoKeywords = trim((string) ($product->seo?->meta_keywords ?? ''));
+        $seoDescription = trim((string) ($product->seo?->meta_description ?? ''));
+        if ($seoDescription === '') {
+            $seoDescription = $plainDescription !== ''
+                ? \Illuminate\Support\Str::limit($plainDescription, 160, '')
+                : 'مشاهده مشخصات و وضعیت خرید قطعه ' . $product->part_number . ' در شیرازچیپ.';
+        }
+
+        $canonicalUrl = SeoUrl::route('front.product.show', [$category, $product]);
+        $hasUsefulProductDetails = $plainDescription !== ''
+            || trim((string) $product->mfg) !== ''
+            || $product->featureValues->isNotEmpty();
+        $robots = $hasUsefulProductDetails ? 'index,follow' : 'noindex,follow';
+        $jsonLdProduct = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            '@id' => $canonicalUrl . '#product',
+            'url' => $canonicalUrl,
+            'name' => $productName,
+            'description' => $plainDescription !== '' ? $plainDescription : $productName,
+            'image' => $product->coverImage?->url ? [asset($product->coverImage->url)] : null,
+        ];
+        if (trim((string) $product->mfg) !== '') {
+            $jsonLdProduct['brand'] = [
+                '@type' => 'Brand',
+                'name' => trim((string) $product->mfg),
+            ];
+        }
+        $displayPriceToman = (float) ($product->display_price_toman ?? 0);
+        if ($displayPriceToman > 0 && $product->store_sellable_qty > 0) {
+            $jsonLdProduct['offers'] = [
+                '@type' => 'Offer',
+                'url' => $canonicalUrl,
+                'priceCurrency' => 'IRR',
+                'price' => number_format($displayPriceToman * 10, 0, '.', ''),
+                'availability' => 'https://schema.org/InStock',
+            ];
+        }
+        if ($product->rating_count > 0) {
+            $jsonLdProduct['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => round((float) $product->rating_avg, 1),
+                'reviewCount' => (int) $product->rating_count,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ];
+        }
+        $jsonLdProduct = array_filter($jsonLdProduct, fn ($value) => $value !== null && $value !== '');
+        $jsonLd = [$jsonLdProduct, [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => collect([['name' => 'خانه', 'url' => SeoUrl::route('home')]])
+                ->concat($breadcrumbs->map(fn ($crumb) => [
+                    'name' => $crumb->name,
+                    'url' => SeoUrl::route('category.show', $crumb->slug),
+                ]))
+                ->push(['name' => $productName, 'url' => $canonicalUrl])
+                ->values()
+                ->map(fn ($item, $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $item['name'],
+                    'item' => $item['url'],
+                ])->all(),
+        ]];
+        $seoImage = $product->coverImage?->url ? asset($product->coverImage->url) : null;
+        $ogType = 'product';
+
         // 🌟 ارسال $approvedReviews به صفحه ویو
         return view('front.products.single', compact(
             'product',
@@ -74,7 +151,15 @@ class ProductController extends Controller
             'breadcrumbs',
             'header_title',
             'currentCartQty',
-            'approvedReviews'
+            'approvedReviews',
+            'seoTitle',
+            'seoKeywords',
+            'seoDescription',
+            'canonicalUrl',
+            'robots',
+            'jsonLd',
+            'seoImage',
+            'ogType'
         ));
     }
 

@@ -37,6 +37,30 @@
 @section('script')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const updateSeoGuidance = (scope = document) => {
+                scope.querySelectorAll('#seo-table tr[data-part]').forEach((row) => {
+                    const title = row.querySelector('.seo-title');
+                    const description = row.querySelector('.seo-description');
+                    const titleCount = row.querySelector('.title-count');
+                    const descriptionCount = row.querySelector('.description-count');
+                    const previewTitle = row.querySelector('.preview-title');
+                    const previewDescription = row.querySelector('.preview-description');
+                    if (!title || !description) return;
+                    const update = () => {
+                        if (titleCount) titleCount.textContent = `${title.value.length} نویسه`;
+                        if (descriptionCount) {
+                            descriptionCount.textContent = `${description.value.length} نویسه`;
+                            descriptionCount.classList.toggle('text-warning', description.value.length > 180);
+                        }
+                        if (previewTitle) previewTitle.textContent = title.value || previewTitle.dataset.fallback;
+                        if (previewDescription) previewDescription.textContent = description.value || previewDescription.dataset.fallback;
+                    };
+                    title.addEventListener('input', update);
+                    description.addEventListener('input', update);
+                    update();
+                });
+            };
+            updateSeoGuidance();
             // --- helper: debounce ---
             function debounce(fn, delay){
                 let t;
@@ -60,6 +84,7 @@
                     const newTable = tmp.querySelector('#seo-table');
                     if (newTable) {
                         seoTable.innerHTML = newTable.innerHTML;
+                        updateSeoGuidance(seoTable);
                         // optional: push URL to history (so back button works)
                         // history.pushState(null, '', url);
                     } else {

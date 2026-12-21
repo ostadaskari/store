@@ -58,43 +58,24 @@ svg{
   vertical-align:text-bottom!important;
 }
 :root {
+  --sc-gold: #FFBF00;
+  --sc-green: #85C79A;
+  --sc-teal: #4E8D9C;
+  --sc-navy: #123458;
+  --sc-lime: #EDF7BD;
+  --sc-ink: #1D2939;
+  --sc-muted: #667085;
+  --sc-surface: #FFFFFF;
+  --sc-canvas: #F7F9FB;
+  --sc-border: #E3E9EF;
+  --sc-shadow: 0 10px 28px rgba(18, 52, 88, .08);
 
-  /* pallet1 */
-    /* --darkBlu-color:#002323;
-    --main-color: #c2cecd;
-    --melloBlu-color:#ecbd44;
-    --icon-color:#02686b; */
-  /* end pallet1 */
-
-   /* pallet2 */
-    /* --darkBlu-color:#A48374;
-    --main-color: #EBE3DB;
-    --melloBlu-color:#F1EDE6;
-    --icon-color:#CBAD8D; */
-  /* end pallet2 */
-
-    /* pallet3 */
-    --darkBlu-color:#143246;
-    --main-color: #FE7743;
-    --melloBlu-color:#447D9B;
-    --icon-color:#D7D7D7;
-    --btnOwl-color:#5172867a;
-   /* end pallet3 */
-
-     /* pallet4 */
-    /* --darkBlu-color:#00303F;
-    --main-color: #7A9D96;
-    --melloBlu-color:#CAE4DB;
-    --icon-color:#DCAE1D; */
-   /* end pallet4 */
-
-    /* pallet4 */
-    /* --darkBlu-color:#002d3f;
-    --main-color: #e6bb47;
-    --melloBlu-color:#CAE4DB;
-    --icon-color:#4c6c79; */
-   /* end pallet4 */
-
+  /* Existing styles use these aliases throughout the storefront. */
+  --darkBlu-color: var(--sc-navy);
+  --main-color: var(--sc-gold);
+  --melloBlu-color: var(--sc-teal);
+  --icon-color: var(--sc-green);
+  --btnOwl-color: rgba(18, 52, 88, .82);
 }
 
   .input-ltr {

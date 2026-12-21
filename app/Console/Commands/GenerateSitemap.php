@@ -17,20 +17,58 @@ class GenerateSitemap extends Command
     public function handle()
     {
         $sitemap = Sitemap::create();
+        $seenUrls = [];
 
         // 1. Homepage
+        $homeUrl = $this->absoluteRoute('home');
+        $seenUrls[$homeUrl] = true;
         $sitemap->add(
-            Url::create('/')
+            Url::create($homeUrl)
                 ->setPriority(1.0)
                 ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
         );
 
-        // 2. Add all categories
-        Category::chunk(100, function ($categories) use ($sitemap) {
+        foreach (['about', 'contact'] as $page) {
+            $pageUrl = $this->absoluteRoute($page);
+            if (isset($seenUrls[$pageUrl])) {
+                continue;
+            }
+            $seenUrls[$pageUrl] = true;
+            $sitemap->add(
+                Url::create($pageUrl)
+                    ->setPriority(0.5)
+                    ->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY)
+            );
+        }
+
+        // Categories are indexable when their own subtree has at least one currently sellable product.
+        $categoryRows = Category::get(['id', 'parent_id', 'slug']);
+        $parentsById = $categoryRows->keyBy('id')->map(fn ($category) => $category->parent_id);
+        $eligibleCategoryIds = [];
+        $sellableCategoryIds = Product::query()
+            ->whereStoreSellable()
+            ->whereNotNull('category_id')
+            ->distinct()
+            ->pluck('category_id');
+        foreach ($sellableCategoryIds as $categoryId) {
+            $currentId = (int) $categoryId;
+            while ($currentId > 0 && !isset($eligibleCategoryIds[$currentId])) {
+                $eligibleCategoryIds[$currentId] = true;
+                $currentId = (int) ($parentsById->get($currentId) ?? 0);
+            }
+        }
+
+        // 2. Add eligible categories only.
+        Category::whereIn('id', array_keys($eligibleCategoryIds))->chunk(100, function ($categories) use ($sitemap, &$seenUrls) {
             foreach ($categories as $category) {
                 if ($category->slug) {
+                    $categoryUrl = $this->absoluteRoute('category.show', $category->slug);
+                    if (isset($seenUrls[$categoryUrl])) {
+                        continue;
+                    }
+                    $seenUrls[$categoryUrl] = true;
                     $sitemap->add(
-                        Url::create(route('category.show', $category->slug))
+                        Url::create($categoryUrl)
                             ->setPriority(0.8)
                             ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                     );
@@ -38,19 +76,29 @@ class GenerateSitemap extends Command
             }
         });
 
-        // 3. Add all products / part numbers
-        Product::with('category')
-            ->select('id', 'category_id', 'slug', 'part_number', 'updated_at')
-            ->chunk(500, function ($products) use ($sitemap) {
+        // 3. Add products with valid routes and enough real detail to be indexable.
+        Product::with(['category', 'information', 'featureValues'])
+            ->select('id', 'category_id', 'slug', 'part_number', 'mfg', 'updated_at')
+            ->chunk(500, function ($products) use ($sitemap, &$seenUrls) {
                 foreach ($products as $product) {
-                    $categorySlug = $product->category->slug ?? 'uncategorized';
-                    $productSlug  = $product->slug ?? $product->id;
+                    // This route requires both an existing category slug and a real product slug.
+                    $categorySlug = $product->category?->slug;
+                    $productSlug  = $product->slug;
 
-                    if ($productSlug) {
-                        $url = Url::create(route('front.product.show', [
+                    $hasUsefulProductDetails = trim((string) $product->mfg) !== ''
+                        || trim(strip_tags((string) ($product->information?->description ?? ''))) !== ''
+                        || $product->featureValues->isNotEmpty();
+
+                    if ($categorySlug && $productSlug && $hasUsefulProductDetails) {
+                        $productUrl = $this->absoluteRoute('front.product.show', [
                             'category' => $categorySlug,
                             'product'  => $productSlug
-                        ]))
+                        ]);
+                        if (isset($seenUrls[$productUrl])) {
+                            continue;
+                        }
+                        $seenUrls[$productUrl] = true;
+                        $url = Url::create($productUrl)
                             ->setPriority(0.9)
                             ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY);
 
@@ -63,11 +111,17 @@ class GenerateSitemap extends Command
                 }
             });
 
-        // Save file to public/sitemap.xml
-//        $sitemap->writeToFile(public_path('sitemap.xml'));
-        $sitemap->writeToFile('/home/rqnmlvmz/public_html/sitemap.xml');
+        $path = public_path('sitemap.xml');
+        $sitemap->writeToFile($path);
+        $this->info('Sitemap successfully generated at ' . $path);
+    }
 
-//        $this->info('Sitemap successfully generated at public/sitemap.xml');
-        $this->info('Sitemap successfully generated at public_html/sitemap.xml');
+    private function absoluteRoute(string $name, mixed $parameters = []): string
+    {
+        $baseUrl = app()->environment('production')
+            ? 'https://shirazchip.ir'
+            : rtrim((string) config('app.url'), '/');
+
+        return $baseUrl . route($name, $parameters, false);
     }
 }

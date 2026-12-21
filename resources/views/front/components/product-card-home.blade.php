@@ -45,7 +45,7 @@
 
             {{-- Image --}}
             <div class="top">
-                <img src="{{ $image }}" alt="{{ $product->part_number }}">
+                <img src="{{ $image }}" alt="{{ $product->part_number }}" loading="lazy" decoding="async">
             </div>
 
             {{-- Product Name --}}

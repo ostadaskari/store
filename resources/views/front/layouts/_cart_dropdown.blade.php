@@ -36,7 +36,7 @@
             </div>
             <div class="d-flex gap-2">
                 <a class="btn btn-outline-secondary showBasket w-100" href="{{ route('cart.index') }}">مشاهده سبد</a>
-                <a class="btn btn-success w-100" href="{{ url('checkout') }}">تسویه حساب</a>
+                <a class="btn btn-success sc-cart-checkout w-100" href="{{ url('checkout') }}">تسویه حساب</a>
             </div>
         </li>
     </ul>

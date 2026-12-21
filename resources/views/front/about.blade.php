@@ -8,13 +8,13 @@
            ========================================================= */
 
         .about-page {
-            --about-primary: #ffb301;
-            --about-primary-dark: #d99300;
-            --about-dark: #101828;
-            --about-text: #475467;
-            --about-muted: #667085;
-            --about-light: #f8fafc;
-            --about-border: #eaecf0;
+            --about-primary: var(--sc-gold);
+            --about-primary-dark: #D99F00;
+            --about-dark: var(--sc-navy);
+            --about-text: var(--sc-ink);
+            --about-muted: var(--sc-muted);
+            --about-light: var(--sc-canvas);
+            --about-border: var(--sc-border);
             direction: rtl;
         }
 
@@ -72,7 +72,7 @@
             background:
                 radial-gradient(
                     circle at 80% 25%,
-                    rgba(255, 179, 1, .20),
+                    rgba(255, 191, 0, .18),
                     transparent 32%
                 ),
                 radial-gradient(
@@ -82,9 +82,9 @@
                 ),
                 linear-gradient(
                     135deg,
-                    #101828 0%,
-                    #182230 50%,
-                    #0b111b 100%
+                    #123458 0%,
+                    #173F68 52%,
+                    #102944 100%
                 );
 
             box-shadow:
@@ -107,7 +107,7 @@
             position: absolute;
             width: 300px;
             height: 300px;
-            border: 1px solid rgba(255,179,1,.18);
+            border: 1px solid rgba(255,191,0,.18);
             border-radius: 50%;
             right: -120px;
             top: -130px;
@@ -127,8 +127,8 @@
             align-items: center;
             gap: 8px;
             color: var(--about-primary);
-            background: rgba(255,179,1,.10);
-            border: 1px solid rgba(255,179,1,.25);
+            background: rgba(255,191,0,.10);
+            border: 1px solid rgba(255,191,0,.25);
             padding: 8px 15px;
             border-radius: 50px;
             font-size: 14px;
@@ -141,7 +141,7 @@
             height: 7px;
             background: var(--about-primary);
             border-radius: 50%;
-            box-shadow: 0 0 12px rgba(255,179,1,.8);
+            box-shadow: 0 0 12px rgba(255,191,0,.8);
         }
 
         .about-hero h1 {
@@ -186,10 +186,10 @@
         }
 
         .about-btn-primary:hover {
-            background: #ffc43d;
+            background: #e8ad00;
             color: #111;
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(255,179,1,.25);
+            box-shadow: 0 10px 25px rgba(255,191,0,.25);
         }
 
         .about-btn-outline {
@@ -218,7 +218,7 @@
             width: 330px;
             height: 330px;
             border-radius: 50%;
-            border: 1px solid rgba(255,179,1,.25);
+            border: 1px solid rgba(255,191,0,.25);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -239,8 +239,8 @@
             width: 110px;
             height: 110px;
             border-radius: 24px;
-            background: rgba(255,179,1,.12);
-            border: 1px solid rgba(255,179,1,.4);
+            background: rgba(255,191,0,.12);
+            border: 1px solid rgba(255,191,0,.4);
             transform: rotate(45deg);
         }
 
@@ -256,7 +256,7 @@
             justify-content: center;
             color: #111;
             font-size: 30px;
-            box-shadow: 0 15px 45px rgba(255,179,1,.25);
+            box-shadow: 0 15px 45px rgba(255,191,0,.25);
         }
 
         /* ---------------------------------------------------------
@@ -353,7 +353,7 @@
             background:
                 radial-gradient(
                     circle at 20% 20%,
-                    rgba(255,179,1,.25),
+                    rgba(255,191,0,.25),
                     transparent 35%
                 ),
                 linear-gradient(145deg, #111827, #1d2939);
@@ -430,7 +430,7 @@
             width: 55px;
             height: 55px;
             border-radius: 15px;
-            background: rgba(255,179,1,.13);
+            background: rgba(255,191,0,.13);
             color: var(--about-primary-dark);
             display: flex;
             align-items: center;
@@ -503,8 +503,8 @@
             background: var(--about-primary);
             border: 4px solid #fff;
             box-shadow:
-                0 0 0 3px rgba(255,179,1,.25),
-                0 5px 15px rgba(255,179,1,.25);
+                0 0 0 3px rgba(255,191,0,.25),
+                0 5px 15px rgba(255,191,0,.25);
             z-index: 3;
         }
 
@@ -532,7 +532,7 @@
 
         .about-timeline-year {
             display: inline-block;
-            background: rgba(255,179,1,.12);
+            background: rgba(255,191,0,.12);
             color: var(--about-primary-dark);
             border-radius: 50px;
             padding: 6px 13px;
@@ -561,7 +561,7 @@
            --------------------------------------------------------- */
 
         .about-products-box {
-            background: #101828;
+            background: #123458;
             border-radius: 30px;
             padding: 55px;
             color: #fff;
@@ -575,7 +575,7 @@
             width: 350px;
             height: 350px;
             border-radius: 50%;
-            border: 1px solid rgba(255,179,1,.18);
+            border: 1px solid rgba(255,191,0,.18);
             left: -150px;
             bottom: -180px;
         }
@@ -699,7 +699,9 @@
             }
 
             .about-hero h1 {
-                font-size: 38px;
+                font-size: clamp(30px, 8vw, 38px);
+                line-height: 1.45;
+                overflow-wrap: anywhere;
             }
 
             .about-hero-description {
@@ -798,30 +800,26 @@
 
                         <div class="about-hero-badge">
                             <span></span>
-                            شیرازچیپ؛ مهندسی برای آینده صنعت
+                            فروشگاه قطعات الکترونیکی و تجهیزات تخصصی
                         </div>
 
                         <h1>
-                            نوآوری،
-                            <strong>مهندسی</strong>
-                            و اتوماسیون صنعتی
+                            شیرازچیپ؛ خرید و بررسی قطعات الکترونیکی
                         </h1>
 
                         <p class="about-hero-description">
-                            شیرازچیپ فعالیت خود را با هدف ارائه خدمات الکترونیک
-                            و اتوماسیون صنعتی آغاز کرد و با توسعه دانش فنی،
-                            طراحی و تولید تجهیزات صنعتی، مسیر خود را ادامه داده است.
+                            در فروشگاه شیرازچیپ می‌توانید محصولات را با نام یا شماره فنی جست‌وجو کنید، اطلاعات هر کالا را بررسی کنید و سفارش خود را آنلاین ثبت کنید.
                         </p>
 
                         <div class="about-hero-actions">
 
-                            <a href="{{ url('/products') }}" class="about-btn-primary">
-                                مشاهده محصولات
+                            <a href="{{ route('filter.search.index') }}" class="about-btn-primary">
+                                جستجوی محصولات
                                 <span>←</span>
                             </a>
 
-                            <a href="#our-story" class="about-btn-outline">
-                                داستان شیرازچیپ
+                            <a href="#about-categories" class="about-btn-outline">
+                                دسته‌بندی محصولات
                             </a>
 
                         </div>
@@ -1110,56 +1108,27 @@
         {{-- =====================================================
              INDUSTRIES / PRODUCTS
         ====================================================== --}}
-        <section class="container about-section">
+        <section id="about-categories" class="container about-section">
 
             <div class="about-products-box">
 
                 <h2>
-                    راهکارهایی برای صنایع مختلف
+                    دسته‌بندی‌های محصولات شیرازچیپ
                 </h2>
 
                 <p>
-                    افتخار شیرازچیپ فروش محصولات به شرکت‌های مختلف صنعتی
-                    در زمینه‌های ماشین‌آلات بسته‌بندی، دستگاه‌های اندازه‌گیری
-                    و آزمایشگاهی، کارخانجات تولید سیمان و بتن، آرد و مواد غذایی
-                    و طیف وسیعی از صنایع دیگر است.
+                    برای مرور محصولات و بررسی اطلاعات و شماره فنی هر کالا، یکی از دسته‌بندی‌های واقعی فروشگاه را انتخاب کنید.
                 </p>
 
 
                 <div class="about-product-tags">
-
-                <span class="about-product-tag">
-                    ترانسمیتر وزن
-                </span>
-
-                    <span class="about-product-tag">
-                    نمایشگر وزن
-                </span>
-
-                    <span class="about-product-tag">
-                    ماژول ورودی و خروجی
-                </span>
-
-                    <span class="about-product-tag">
-                    ایزولاتور سیگنال
-                </span>
-
-                    <span class="about-product-tag">
-                    مبدل‌ها
-                </span>
-
-                    <span class="about-product-tag">
-                    ترانسمیتر جریان
-                </span>
-
-                    <span class="about-product-tag">
-                    ترانسمیتر دما
-                </span>
-
-                    <span class="about-product-tag">
-                    محصولات آنالوگ
-                </span>
-
+                    @forelse(($categoriesTree ?? collect()) as $category)
+                        <a class="about-product-tag" href="{{ route('category.show', $category->slug) }}">
+                            {{ $category->name }} <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        </a>
+                    @empty
+                        <a class="about-product-tag" href="{{ route('filter.search.index') }}">مشاهده محصولات <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                    @endforelse
                 </div>
 
             </div>
@@ -1477,8 +1446,8 @@
                     و راهکار مناسب برای نیاز صنعتی خود را پیدا کنید.
                 </p>
 
-                <a href="{{ url('/products') }}" class="about-btn-primary">
-                    مشاهده محصولات
+                <a href="{{ route('filter.search.index') }}" class="about-btn-primary">
+                    جستجوی محصولات
                     <span>←</span>
                 </a>
 

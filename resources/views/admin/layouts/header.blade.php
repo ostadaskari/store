@@ -48,6 +48,7 @@
                         <li><a href="{{ url('admin/banners') }}" class="nav-link px-0 @if(Request::segment(2) == 'banners') active @endif"><i class="bi bi-rainbow mx-2 EditorSvg"></i>بنر ها</a></li>
                         <li><a href="{{ url('admin/information') }}" class="nav-link px-0 @if(Request::segment(2) == 'information') active @endif"><i class="bi bi-info-square mx-2 EditorSvg"></i>اطلاعات محصولات</a></li>
                         <li><a href="{{ url('admin/product-seo') }}" class="nav-link px-0 @if(Request::segment(2) == 'product-seo') active @endif"><i class="bi bi-meta mx-2 EditorSvg"></i>meta's</a></li>
+                        <li><a href="{{ route('category_seo.index') }}" class="nav-link px-0 @if(Request::segment(2) == 'category-seo') active @endif"><i class="bi bi-tags mx-2 EditorSvg"></i>SEO دسته‌ها</a></li>
                         <li><a href="{{ url('/admin/prices') }}" class="nav-link px-0 @if(Request::segment(2) == 'price') active @endif"><i class="bi bi-cash-coin mx-2 EditorSvg"></i>قیمت ها</a></li>
                         <li><a href="{{ url('/admin/discounts') }}" class="nav-link px-0 @if(Request::segment(2) == 'discounts') active @endif"><i class='bi bi-tags-fill mx-2 EditorSvg'></i> تخفیف</a></li>
 

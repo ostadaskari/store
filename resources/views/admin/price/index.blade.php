@@ -305,6 +305,31 @@
 
             const saveSettingsButton = document.getElementById('save-settings');
             const rateInput = document.getElementById('rate');
+            const pendingPriceDraftKey = 'admin-prices-pending-draft';
+
+            async function readSaveResponse(response) {
+                if (response.status === 401 || response.redirected) {
+                    throw new Error('لطفاً دوباره وارد پنل مدیریت شوید و سپس صفحه قیمت‌ها را تازه کنید.');
+                }
+                if (response.status === 419) {
+                    throw new Error('اعتبار درخواست تمام شده است. صفحه را تازه کنید و دوباره تلاش کنید.');
+                }
+
+                const invalidResponse = 'پاسخ سرور معتبر نیست (کد ' + response.status + '). پیش از تلاش مجدد، قیمت‌های ثبت‌شده را بررسی کنید.';
+                if (!response.headers.get('content-type')?.includes('application/json')) {
+                    throw new Error(invalidResponse);
+                }
+
+                const data = await response.json().catch(() => null);
+                if (response.status >= 500) {
+                    throw new Error('خطای سرور هنگام ذخیره (کد ' + response.status + '). قیمت‌های ثبت‌شده را بررسی کنید.');
+                }
+                if (!response.ok || data?.status !== 'ok') {
+                    const validationError = Object.values(data?.errors ?? {}).flat()[0];
+                    throw new Error(validationError || data?.message || invalidResponse);
+                }
+                return data;
+            }
 
             /*
             |--------------------------------------------------------------------------
@@ -361,6 +386,34 @@
                 updatePriceInputs(tr);
             });
 
+            try {
+                const pendingDraft = JSON.parse(sessionStorage.getItem(pendingPriceDraftKey) || 'null');
+                if (pendingDraft && Array.isArray(pendingDraft.values)) {
+                    const row = Array.from(document.querySelectorAll('tr[data-part]'))
+                        .find(item => item.dataset.part === pendingDraft.partNumber);
+
+                    if (row) {
+                        ['.usd-price', '.toman-price', '.discount-percent', '.special-profit-percent']
+                            .forEach((selector, index) => {
+                                const input = row.querySelector(selector);
+                                if (input) input.value = pendingDraft.values[index] ?? '';
+                            });
+                        updatePriceInputs(row);
+                        Swal.fire({
+                            icon: 'info',
+                            text: 'مقادیر ذخیره‌نشده بازیابی شدند. لطفاً آن‌ها را بررسی و دوباره ثبت کنید.',
+                            timer: 3000,
+                            showConfirmButton: false
+                        });
+                    }
+
+                    sessionStorage.removeItem(pendingPriceDraftKey);
+                }
+            } catch (error) {
+                sessionStorage.removeItem(pendingPriceDraftKey);
+                console.warn('Unable to restore the pending price draft.', error);
+            }
+
             document.addEventListener('input', function (event) {
                 if (!event.target.matches('.usd-price, .toman-price')) return;
                 const tr = event.target.closest('tr[data-part]');
@@ -393,8 +446,7 @@
                             })
                         });
 
-                        const data = await response.json();
-                        if (!response.ok) throw new Error(data.message || 'خطا در ذخیره تنظیمات');
+                        const data = await readSaveResponse(response);
 
                         Swal.fire({ icon: 'success', text: data.message, timer: 1500, showConfirmButton: false });
                         setTimeout(() => { location.reload(); }, 1500);
@@ -445,8 +497,34 @@
                         })
                     });
 
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.message || 'خطا در ذخیره قیمت');
+                    if (response.status === 401 || response.redirected) {
+                        try {
+                            sessionStorage.setItem(pendingPriceDraftKey, JSON.stringify({
+                                partNumber: tr.dataset.part,
+                                values: [
+                                    usdInput.value,
+                                    tomanInput.value,
+                                    tr.querySelector('.discount-percent').value,
+                                    tr.querySelector('.special-profit-percent').value
+                                ]
+                            }));
+                        } catch (error) {
+                            console.warn('Unable to preserve the pending price draft.', error);
+                        }
+
+                        const loginPrompt = await Swal.fire({
+                            icon: 'warning',
+                            title: 'نشست ورود منقضی شده است',
+                            text: 'برای ثبت قیمت دوباره وارد پنل شوید. مقادیر همین ردیف در این تب نگه داشته می‌شود.',
+                            showCancelButton: true,
+                            confirmButtonText: 'ورود دوباره',
+                            cancelButtonText: 'بعداً'
+                        });
+                        if (loginPrompt.isConfirmed) window.location.assign('{{ route("admin.login") }}');
+                        return;
+                    }
+
+                    const data = await readSaveResponse(response);
 
                     if (data.status === 'ok') {
                         const p = data.price;

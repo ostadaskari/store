@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\InformationController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductSEOController;
+use App\Http\Controllers\Admin\CategorySEOController;
 use App\Http\Controllers\Admin\ShippingController;
 
 use App\Http\Controllers\Auth\LoginController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Front\CartController;
 use App\Http\Controllers\Front\CartCouponController;
 use App\Http\Controllers\Front\HomeController;
 use App\Http\Controllers\Front\CategoryController as FrontCategoryController;
+use App\Http\Controllers\Front\CategoryDirectoryController;
 use App\Http\Controllers\Front\LocationController;
 use App\Http\Controllers\Front\ProductController as FrontProductController;
 use App\Http\Controllers\Front\UserAddressController;
@@ -112,6 +114,8 @@ Route::middleware('admin')->group(callback: function(){
 
     Route::get('/admin/product-seo', [ProductSEOController::class,'index'])->name('product_seo.index');
     Route::post('/admin/product-seo/save', [ProductSEOController::class, 'storeOrUpdate'])->name('product_seo.save');
+    Route::get('/admin/category-seo', [CategorySEOController::class, 'index'])->name('category_seo.index');
+    Route::post('/admin/category-seo/save', [CategorySEOController::class, 'save'])->name('category_seo.save');
 
     Route::get('/admin/information', [InformationController::class,'index'])->name('information.index');
     Route::post('/admin/information/save', [InformationController::class, 'storeOrUpdate'])->name('information.save');
@@ -161,6 +165,7 @@ Route::get('/about', [HomeController::class, 'about'])->name('about');
 
 // Display CONTACT page
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::get('/categories', [CategoryDirectoryController::class, 'index'])->name('categories.index');
 // Generate Captcha Image
 Route::get('/captcha/image', [CaptchaController::class, 'generate'])->name('captcha.image');
 // Handle Form Submission

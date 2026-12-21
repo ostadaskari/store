@@ -5,14 +5,50 @@
 @endsection
 @section('content')
 
+    <div class="topPadd sc-home-intro">
+        <section class="container sc-home-hero" aria-labelledby="homepage-title">
+            <div class="sc-home-hero__copy">
+                <span class="sc-home-hero__eyebrow">شیرازچیپ؛ قطعات الکترونیکی و تجهیزات تخصصی</span>
+                <h1 id="homepage-title">خرید قطعات الکترونیکی در شیراز از شیرازچیپ</h1>
+                <p>در فروشگاه شیرازچیپ، قطعهٔ موردنظرتان را با نام یا پارت نامبر (Part Number) جست‌وجو کنید، مشخصات کالا را ببینید و سفارشتان را آنلاین ثبت کنید.</p>
+                <div class="sc-home-hero__actions">
+                    <a class="sc-button sc-button--primary" href="{{ route('filter.search.index') }}">
+                        جست‌وجوی قطعه <i class="bi bi-search" aria-hidden="true"></i>
+                    </a>
+                    <a class="sc-button sc-button--secondary" href="{{ route('categories.index') }}">
+                        مشاهده همه دسته‌بندی‌ها <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="sc-chip-motion">
+                <input id="pause-chip-motion" class="visually-hidden" type="checkbox" aria-label="توقف حرکت قطعات">
+                <label for="pause-chip-motion" class="sc-chip-motion__control">
+                    <i class="bi bi-pause-fill" aria-hidden="true"></i>
+                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                </label>
+                <div class="sc-chip-motion__stage" aria-hidden="true">
+                    <img class="sc-chip-motion__chip" src="{{ asset('design/icons/electronics/chip.png') }}" width="120" height="120" alt="">
+                    <div class="sc-chip-motion__wheel">
+                        @foreach (['capacitor', 'led', 'circuit-board', '7-segment-display', 'resistor', 'cpu'] as $icon)
+                            <span class="sc-chip-motion__arm" style="--angle: {{ $loop->index * 60 + 15 }}deg">
+                                <span class="sc-chip-motion__part">
+                                    <img src="{{ asset('design/icons/electronics/'.$icon.'.png') }}" width="44" height="44" alt="">
+                                </span>
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 
     <!-- start banner -->
-    <div id="bannerCarousel" class="container carousel slide m-auto px-3 topPadd" data-bs-ride="carousel" data-bs-interval="3000">
+    <div id="bannerCarousel" class="container carousel slide m-auto px-3" data-bs-ride="carousel" data-bs-interval="3000">
         <div class="carousel-inner">
             @foreach ($banners as $index => $banner)
-                <a class="carousel-item {{ $index === 0 ? 'active' : '' }}" href="{{ $banner->link ?? '/' }}" target="_blank">
+                <a class="carousel-item {{ $index === 0 ? 'active' : '' }}" href="{{ $banner->link ?? '/' }}" target="_blank" rel="noopener">
                     <img src="{{ asset( $banner->image_path) }}"
-                         alt="{{ $banner->alt_text ?? 'Banner image' }}"
+                         alt="{{ $banner->alt_text ?: 'بنر فروشگاه شیرازچیپ' }}"
                          class="d-block w-100">
                 </a>
             @endforeach
@@ -44,28 +80,28 @@
     <div class="row px-1">
         <div class="col-6 col-lg-3 mt-2 mt-lg-0" style="padding: 0 8px;">
             <div>
-                <a href="" title="جدیدترین ها" class="text-decoration-none d-block">
+                <a href="#newest-products" title="جدیدترین ها" class="text-decoration-none d-block">
                     <img class="img-fluid w-100" style="object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building02.webp')}}" alt="جدیدترین ها">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-lg-0" style="padding: 0 8px;">
             <div>
-                <a href="" title="فروش ویژه" class="text-decoration-none d-block">
+                <a href="#daily-deals" title="فروش ویژه" class="text-decoration-none d-block">
                     <img class="img-fluid w-100" style="object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building03.webp')}}" alt="فروش ویژه">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-lg-0" style="padding: 0 8px;">
             <div>
-                <a href="" title="پر فروش ترین ها" class="text-decoration-none d-block">
+                <a href="#best-sellers" title="پر فروش ترین ها" class="text-decoration-none d-block">
                     <img class="img-fluid w-100" style="object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building01.webp')}}" alt="پر فروشترین ها">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-lg-0" style="padding: 0 8px;">
             <div>
-                <a href="" title="قطعات RF" class="text-decoration-none d-block">
+                <a href="{{ route('filter.search.index') }}" title="قطعات RF" class="text-decoration-none d-block">
                     <img class="img-fluid w-100" style="object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building05.webp')}}" alt="قطعات RF">
                 </a>
             </div>
@@ -79,28 +115,28 @@
     <div class="row px-1">
         <div class="col-6 col-lg-3 mt-2 mt-md-0" style="padding: 0 4px;">
             <div>
-                <a href="" title="جدیدترین ها" class="text-decoration-none d-block">
+                <a href="#newest-products" title="جدیدترین ها" class="text-decoration-none d-block">
                     <img class="img-fluid w-100 baners4" style="max-height: 120px; object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building04MOB.webp')}}" alt="جدیدترین ها">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-md-0" style="padding: 0 4px;">
             <div>
-                <a href="" title="فروش ویژه" class="text-decoration-none d-block">
+                <a href="#daily-deals" title="فروش ویژه" class="text-decoration-none d-block">
                     <img class="img-fluid w-100 baners4" style="max-height: 120px; object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building03MOB.webp')}}" alt="فروش ویژه">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-md-0" style="padding: 0 4px;">
             <div>
-                <a href="" title="پر فروش ترین ها" class="text-decoration-none d-block">
+                <a href="#best-sellers" title="پر فروش ترین ها" class="text-decoration-none d-block">
                     <img class="img-fluid w-100 baners4" style="max-height: 120px; object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building01MOB.webp')}}" alt="پر فروشترین ها">
                 </a>
             </div>
         </div>
         <div class="col-6 col-lg-3 mt-2 mt-md-0" style="padding: 0 4px;">
             <div>
-                <a href="" title="قطعات RF" class="text-decoration-none d-block">
+                <a href="{{ route('filter.search.index') }}" title="قطعات RF" class="text-decoration-none d-block">
                     <img class="img-fluid w-100 baners4" style="max-height: 120px; object-fit: cover; border-radius: 16px;" src="{{asset('design/image/building05MOB.webp')}}" alt="قطعات RF">
                 </a>
             </div>
@@ -109,12 +145,29 @@
 </section>
 <!-- end baner1 section in mobile -->
 
+@if(isset($categoriesTree) && $categoriesTree->isNotEmpty())
+    <section id="home-categories" class="container sc-category-section" aria-labelledby="home-categories-title">
+        <div class="sc-section-heading">
+            <div>
+                <span class="sc-section-heading__eyebrow">دسته‌بندی محصولات</span>
+                <h2 id="home-categories-title">از دسته‌بندی موردنظرتان شروع کنید</h2>
+            </div>
+            <a href="{{ route('categories.index') }}" class="sc-section-heading__link">مشاهده همه دسته‌بندی‌ها <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+        </div>
+        <div class="sc-category-grid" role="region" aria-label="دسته‌بندی‌های اصلی" tabindex="0">
+            @foreach($categoriesTree as $category)
+                @include('front.categories._card', ['category' => $category])
+            @endforeach
+        </div>
+    </section>
+@endif
+
 
 <!--start discount of the day owl products offers nav -->
-<div class="container position-relative mt-3">
+<div class="container position-relative sc-home-section sc-product-section">
     <div class="row">
         <div class="col-12">
-            <section class="container owl-products owl-1">
+            <section id="daily-deals" class="container owl-products owl-1">
                 <div class="row">
                     <div class="col-sm-12 p-0 position-relative">
                         <div class="bg-header-owl">
@@ -131,13 +184,13 @@
                     </div>
                 </div>
             </section>
-            <div class="custom-owl-controls text-center my-4 position-absolute owl-1">
-                <button id="" class="btn btn-outline-dark mx-2 custom-prev">
+            <div class="custom-owl-controls position-absolute owl-1">
+                <button type="button" aria-label="محصولات قبلی" class="btn btn-outline-dark custom-prev">
                     <svg width="22" height="22" fill="#fff" class="bi bi-chevron-left" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
                     </svg>
                 </button>
-                <button id="" class="btn btn-outline-dark mx-2 custom-next">
+                <button type="button" aria-label="محصولات بعدی" class="btn btn-outline-dark custom-next">
                     <svg width="22" height="22" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
                     </svg>
@@ -150,7 +203,7 @@
 
 
 <!-- Parallax Section -->
-<div class="container py-0 mt-60">
+<div class="container py-0 sc-home-section">
     <div class="row m-auto">
         <div class="col-12 py-0">
             <div class="parallax-section2">
@@ -158,19 +211,19 @@
                     <div class="row pt-3 d-flex justify-content-center align-items-center w-100">
                         <div class="col-sm-6 col-lg-4 d-flex justify-content-center">
                             <div class="shipping d-flex p-2">
-                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping00.png">
+                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping00.png" alt="" aria-hidden="true">
                                 <p class="pl-2 pt-2">ارسال  به سراسر کشور</p>
                             </div>
                         </div>
                         <div class="col-sm-6 col-lg-4 d-flex justify-content-center">
                             <div class="shipping d-flex p-2">
-                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping000.png">
+                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping000.png" alt="" aria-hidden="true">
                                 <p class="pl-2 pt-2">ارسال سریع با پیک</p>
                             </div>
                         </div>
                         <div class="col-sm-6 col-lg-4 d-flex justify-content-center">
                             <div class="shipping d-flex p-2">
-                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping00000.png">
+                                <img class="img-fluid pt-2" style="filter: brightness(0) invert(1);" src="design/image/shipping00000.png" alt="" aria-hidden="true">
                                 <p class="pl-2 pt-2">ارسال امن و مطمئن</p>
                             </div>
                         </div>
@@ -183,13 +236,13 @@
 <!-- end Parallax Section -->
 
 <!--start The best sellers owl products offers nav -->
-<div class="container position-relative mt-60">
+<div class="container position-relative sc-home-section sc-product-section">
     <div class="row">
         <div class="col-12">
             {{-- بخش پرفروش ترین ها --}}
-            <section class="container owl-products owl-2 mt-5">
+            <section id="best-sellers" class="container owl-products owl-2">
                 <div class="row m-auto">
-                    <div class="col-sm-12 p-0 position-relative" style="background-color:rgb(255, 179, 1); border-radius: 15px; overflow: hidden;">
+                    <div class="col-sm-12 p-0 position-relative">
                         <div class="bg-header-owl text-center">
                             <img class="d-none d-md-block mt-5 mx-auto" src="{{ asset('design/image/favicon-3.webp') }}" width="80" height="80" alt="پرفروش ترین ها" style="object-fit: contain;">
                             <h2 class="title-header-owl pt-2 px-1 m-0">پرفروش ترین ها</h2>
@@ -206,13 +259,13 @@
                     </div>
                 </div>
             </section>
-            <div class="custom-owl-controls text-center my-4 position-absolute owl-2">
-                <button id="" class="btn btn-outline-dark mx-2 custom-prev">
+            <div class="custom-owl-controls position-absolute owl-2">
+                <button type="button" aria-label="محصولات قبلی" class="btn btn-outline-dark custom-prev">
                     <svg width="22" height="22" fill="#fff" class="bi bi-chevron-left" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
                     </svg>
                 </button>
-                <button id="" class="btn btn-outline-dark mx-2 custom-next">
+                <button type="button" aria-label="محصولات بعدی" class="btn btn-outline-dark custom-next">
                     <svg width="22" height="22" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
                     </svg>
@@ -224,7 +277,7 @@
 <!-- end The best sellers owl products offers nav -->
 
 <!-- Start Properties Section -->
-<section class="container my-5" id="PropertiesSection">
+<section class="container sc-home-section" id="PropertiesSection">
     <div class="row w-100 d-flex flex-row justify-content-around m-auto">
         <div class="col-md-3 col-12" data-aos="fade-up">
             <div class="property">
@@ -646,11 +699,11 @@
 <!-- end special offers nav-->
 
 <!--start The latest owl products offers nav -->
-<div class="container position-relative mt-60">
+<div class="container position-relative sc-home-section sc-product-section">
     <div class="row">
         <div class="col-12">
             {{-- بخش جدیدترین ها --}}
-            <section class="container owl-products owl-3 position-relative mt-5">
+            <section id="newest-products" class="container owl-products owl-3 position-relative">
                 <div class="row m-auto">
                     <div class="col-sm-12 p-0 shadow-sm">
                         <div class="bg-header-owl">
@@ -668,13 +721,13 @@
                     </div>
                 </div>
             </section>
-            <div class="custom-owl-controls text-center my-4 position-absolute owl-3">
-                <button class="btn btn-outline-dark mx-2 custom-prev">
+            <div class="custom-owl-controls position-absolute owl-3">
+                <button type="button" aria-label="محصولات قبلی" class="btn btn-outline-dark custom-prev">
                     <svg width="22" height="22" fill="#fff" class="bi bi-chevron-left" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
                     </svg>
                 </button>
-                <button class="btn btn-outline-dark mx-2 custom-next">
+                <button type="button" aria-label="محصولات بعدی" class="btn btn-outline-dark custom-next">
                     <svg width="22" height="22" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
                         <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
                     </svg>
@@ -686,11 +739,11 @@
 <!-- end The latest owl products offers nav -->
 
     <!-- start Other Products owl carousel -->
-    <div class="container position-relative mt-60">
+    <div class="container position-relative sc-home-section sc-product-section">
         <div class="row">
             <div class="col-12">
                 {{-- بخش دیگر محصولات --}}
-                <section class="container owl-products owl-4 position-relative mt-5">
+                <section class="container owl-products owl-4 position-relative">
                     <div class="row m-auto">
                         <div class="col-sm-12 p-0 shadow-sm">
                             <div class="bg-header-owl">
@@ -706,13 +759,13 @@
                         </div>
                     </div>
                 </section>
-                <div class="custom-owl-controls text-center my-4 position-absolute owl-4">
-                    <button class="btn btn-outline-dark mx-2 custom-prev">
+                <div class="custom-owl-controls position-absolute owl-4">
+                    <button type="button" aria-label="محصولات قبلی" class="btn btn-outline-dark custom-prev">
                         <svg width="22" height="22" fill="#fff" class="bi bi-chevron-left" viewBox="0 0 16 16">
                             <path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/>
                         </svg>
                     </button>
-                    <button class="btn btn-outline-dark mx-2 custom-next">
+                    <button type="button" aria-label="محصولات بعدی" class="btn btn-outline-dark custom-next">
                         <svg width="22" height="22" fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16">
                             <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
                         </svg>
@@ -733,31 +786,31 @@
                         <img src="design/image/barnds/b70276b18114f7f272e4452b40e15a35.webp" class="img-fluid" loading="lazy" alt="Brand 1">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/coilcraft-logo-png_seeklogo-221886-removebg-preview.webp" class="img-fluid" loading="lazy" alt="Brand 2">
+                        <img src="design/image/barnds/coilcraft-logo-png_seeklogo-221886-removebg-preview.webp" class="img-fluid" loading="lazy" alt="Coilcraft">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/KEMET_Corporation_wordmark_(whitespace).svg.webp" class="img-fluid" loading="lazy" alt="Brand 3">
+                        <img src="design/image/barnds/KEMET_Corporation_wordmark_(whitespace).svg.webp" class="img-fluid" loading="lazy" alt="KEMET">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/Logo_Analog_Devices.svg.webp" class="img-fluid" loading="lazy" alt="Brand 4">
+                        <img src="design/image/barnds/Logo_Analog_Devices.svg.webp" class="img-fluid" loading="lazy" alt="Analog Devices">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/logo_texasinstruments-1024x512.webp" class="img-fluid" loading="lazy" alt="Brand 5">
+                        <img src="design/image/barnds/logo_texasinstruments-1024x512.webp" class="img-fluid" loading="lazy" alt="Texas Instruments">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/MACOM_logo.svg.webp" class="img-fluid" loading="lazy" alt="Brand 6">
+                        <img src="design/image/barnds/MACOM_logo.svg.webp" class="img-fluid" loading="lazy" alt="MACOM">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/mouser-reg-logo-trim.webp" class="img-fluid" loading="lazy" alt="Brand 7">
+                        <img src="design/image/barnds/mouser-reg-logo-trim.webp" class="img-fluid" loading="lazy" alt="Mouser Electronics">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/RFPD_logo.webp" class="img-fluid" loading="lazy" alt="Brand 8">
+                        <img src="design/image/barnds/RFPD_logo.webp" class="img-fluid" loading="lazy" alt="RFPD">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/wurth_electronics_midcom_logo.webp" class="img-fluid" loading="lazy" alt="Brand 9">
+                        <img src="design/image/barnds/wurth_electronics_midcom_logo.webp" class="img-fluid" loading="lazy" alt="Würth Elektronik">
                     </div>
                     <div class="item">
-                        <img src="design/image/barnds/Xilinx.svg.webp" class="img-fluid" loading="lazy" alt="Brand 10">
+                        <img src="design/image/barnds/Xilinx.svg.webp" class="img-fluid" loading="lazy" alt="Xilinx">
                     </div>
                 </div>
             </div>

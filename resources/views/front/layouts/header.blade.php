@@ -4,7 +4,16 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ !empty($header_title) ? $header_title : '' }} - ShirazChip.ir</title>
+    @include('front.partials.seo_metadata', [
+        'seoTitle' => $seoTitle ?? (!empty($header_title) ? $header_title . ' | شیرازچیپ' : 'شیرازچیپ | قطعات الکترونیک'),
+        'seoDescription' => $seoDescription ?? 'مشاهده محصولات و خدمات شیرازچیپ.',
+        'seoKeywords' => $seoKeywords ?? null,
+        'canonicalUrl' => $canonicalUrl ?? url()->current(),
+        'robots' => $robots ?? 'noindex,follow',
+        'jsonLd' => $jsonLd ?? [],
+        'seoImage' => $seoImage ?? null,
+        'ogType' => $ogType ?? 'website',
+    ])
     <!-- bootstrap -->
     <link href="{{asset('design/css/bootstrap.rtl.min.css')}}" rel="stylesheet">
     <link rel="stylesheet" href="{{asset('design/css/bootstrap-icons.css')}}">
@@ -14,12 +23,11 @@
 
     <!-- style -->
     <link rel="stylesheet" href="{{ asset('design/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('design/css/shirazchip-refresh.css') }}?v=storefront-4">
     <link rel="icon" href="{{asset('design/image/favicon-3.webp')}}" type="image/webp">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @yield('style')
     <!-- 🌟 تزریق سئو از طریق yield -->
-    @yield('seo')
-
 </head>
 <body class="rtl bg-light">
 <!-- ad bar -->
@@ -31,19 +39,19 @@
 
 <!-- Start Store Header -->
 <div class="container-fluid custom-bg-color px-0 d-none d-md-block StoreHeader">
-    <div class="row">
-        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center px-2">
+    <div class="row sc-header-main">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center px-2 sc-header-main__inner">
             <!-- logo -->
             <div class="col-12 col-md-6 col-lg-4">
                 <div class="d-flex flex-row align-items-center">
-                    <div class="logo">
-                        <img class="img-fluid" src="{{ url('design/image/logo (4).webp') }}">
+                <div class="logo">
+                    <img class="img-fluid" src="{{ url('design/image/logo (4).webp') }}" alt="شیرازچیپ">
                     </div>
                 </div>
             </div>
 
             <!-- Search -->
-            <div class="col-6 d-none d-lg-block">
+            <div class="col-6 d-none d-lg-block sc-header-search">
 
                 <div class="position-relative">
 
@@ -94,7 +102,7 @@
             </div>
 
             <!-- cart and login -->
-            <div class="col-12 col-md-1">
+            <div class="col-12 col-md-1 sc-header-actions">
                 <div class="d-flex flex-row justify-content-end w-100">
 
                     <!-- Cart -->
@@ -196,7 +204,7 @@
         </div>
     </div>
 
-    <div class="row custom-navbar">
+    <div class="row custom-navbar sc-header-nav">
         <div class="container">
             <div class="row">
                 <!-- Main Navbar -->

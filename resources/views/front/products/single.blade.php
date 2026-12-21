@@ -29,25 +29,6 @@
 
 @endsection
 
-{{-- 🌟 قرار دادن اسکیما به صورت پشته‌ای (Push) تا مستقیم برود داخل هد لایوت اصلی --}}
-@section('seo')
-    @php
-        if (isset($product) && $product->rating_count > 0) {
-            $schemaData = [
-                "@context" => "https://schema.org/",
-                "@type" => "Product",
-                "name" => $product->part_number ?? 'Product',
-                "aggregateRating" => [
-                    "@type" => "AggregateRating",
-                    "ratingValue" => $product->rating_avg,
-                    "reviewCount" => $product->rating_count
-                ]
-            ];
-            echo '<script type="application/ld+json">' . json_encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
-        }
-    @endphp
-@endsection
-
 @section('content')
     <!-- start product details -->
     <div class="container mb-2 mt-4 topPadd">
@@ -66,7 +47,7 @@
                             </li>
                         @endforeach
                         <li class="breadcrumb-item active" aria-current="page">
-                            {{ $product->title ?? $product->part_number }}
+                            {{ $product->information?->title ?: $product->part_number }}
                         </li>
                     </ol>
                 </nav>
@@ -137,7 +118,8 @@
             <div class="col-12 col-md-6 col-lg-3 d-flex align-items-center flex-column p-3" id="el">
                 <img class="img-fluid custom-img-fluid"
                      src="{{ $product->coverImage->url ?? asset('images/300x300.webp') }}"
-                     alt="{{ $product->company_cmt }}">
+                     alt="{{ trim((string) ($product->information?->title ?: $product->part_number)) }}"
+                     loading="eager" fetchpriority="high">
             </div>
 
             <!-- PRODUCT FEATURES -->
@@ -201,7 +183,7 @@
             <div class="col-12 col-md-6 col-lg-4 d-flex align-items-center justify-content-between flex-column mt-5 mt-md-0 bg-leftSideSingle p-3">
                 <div class="d-flex align-items-center w-100">
                     <i class="bi bi-shop-window" style="font-size:24px;"></i>
-                    <h1 class="h1-product-single m-0">{{ $product->title }}</h1>
+                    <h1 class="h1-product-single m-0">{{ $product->information?->title ?: $product->part_number }}</h1>
                 </div>
 
                 <div class="score-product-single d-flex border-bottom w-100">
@@ -211,7 +193,7 @@
 
                 <div class="guarantee d-flex align-items-center border-bottom p-1 w-100">
                     <i class="bi bi-award-fill text-warning" style="font-size:24px;"></i>
-                    <h1 class="m-0">گارانتی اصالت و سلامت فیزیکی</h1>
+                    <p class="h1 m-0">گارانتی اصالت و سلامت فیزیکی</p>
                 </div>
 
                 <div class="title-sub-nav-product-single d-flex flex-row align-items-center jus border-bottom w-100">
@@ -312,19 +294,19 @@
         <div class="row pt-3">
             <div class="col-sm-4 d-flex justify-content-center">
                 <div class="shipping d-flex p-2">
-                    <a href="#"><img class="img-fluid pt-2" alt="ارسال به سراسر کشور" src="{{ asset('design/image/shipping00.png') }}"></a>
+                    <img class="img-fluid pt-2" alt="" aria-hidden="true" src="{{ asset('design/image/shipping00.png') }}">
                     <p class="pl-2 pt-2">ارسال به سراسر کشور</p>
                 </div>
             </div>
             <div class="col-sm-4 d-flex justify-content-center">
                 <div class="shipping d-flex p-2">
-                    <a href="#"><img class="img-fluid pt-2" alt="ارسال سریع" src="{{ asset('design/image/shipping000.png') }}"></a>
+                    <img class="img-fluid pt-2" alt="" aria-hidden="true" src="{{ asset('design/image/shipping000.png') }}">
                     <p class="pl-2 pt-2">ارسال سریع با پیک</p>
                 </div>
             </div>
             <div class="col-sm-4 d-flex justify-content-center">
                 <div class="shipping d-flex p-2">
-                    <a href="#"><img class="img-fluid pt-2" alt="ارسال امن" src="{{ asset('design/image/shipping00000.png') }}"></a>
+                    <img class="img-fluid pt-2" alt="" aria-hidden="true" src="{{ asset('design/image/shipping00000.png') }}">
                     <p class="pl-2 pt-2">ارسال امن و مطمئن</p>
                 </div>
             </div>

@@ -64,6 +64,7 @@
     <main class="main-content container-fluid topPadd">
         <div class="container py-2 contactContainer">
             <div class="mt-3">
+                <h1 class="h4 text-center mb-3">تماس با شیرازچیپ</h1>
                 <p class="lh-lg text-center m-0" style="color:#021010;">
                     برای مراجعه حضوری یا تماس تلفنی می‌توانید از اطلاعات زیر استفاده کنید. همکاران ما در ساعات اداری پاسخگوی شما هستند.
                 </p>
@@ -138,7 +139,7 @@
                                 </div>
                                 <div>
                                     <h6 class="fw-bold text-dark mb-1">تلفن تماس</h6>
-                                    <p class="text-contact mb-0" dir="ltr">09371426390</p>
+                                    <p class="text-contact mb-0" dir="ltr"><a href="tel:+989371426390">09371426390</a></p>
 
                                 </div>
                             </div>
@@ -149,18 +150,14 @@
                                 </div>
                                 <div>
                                     <h6 class="fw-bold text-dark mb-1">پست الکترونیک</h6>
-                                    <p class="text-contact mb-0 font-monospace">info@shirazchip.ir</p>
+                                    <p class="text-contact mb-0 font-monospace"><a href="mailto:info@shirazchip.ir">info@shirazchip.ir</a></p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="border-top pt-5 text-center ">
-                            <h6 class="fw-bold text-dark mb-3">شبکه‌های اجتماعی</h6>
-                            <div class="d-flex gap-3 justify-content-center">
-                                <a href="#" class="social-link"><i class="bi bi-instagram fs-5"></i></a>
-                                <a href="#" class="social-link"><i class="bi bi-twitter-x fs-5"></i></a>
-                                <a href="#" class="social-link"><i class="bi bi-linkedin fs-5"></i></a>
-                            </div>
+                        <div class="border-top pt-5 text-center">
+                            <h2 class="h6 fw-bold text-dark mb-3">شبکه‌های اجتماعی</h2>
+                            <p class="text-contact mb-0">راه ارتباطی شبکه‌های اجتماعی در دسترس نیست.</p>
                         </div>
                     </div>
                 </div>

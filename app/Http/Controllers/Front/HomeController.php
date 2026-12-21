@@ -14,12 +14,45 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use App\Support\SeoUrl;
 
 class HomeController extends Controller
 {
     public function index()
     {
         $data['header_title'] = 'خانه';
+        $data['seoTitle'] = 'خرید قطعات الکترونیک در شیراز | شیراز چیپ | ShirazChip';
+        $data['seoDescription'] = 'فروشگاه شیرازچیپ؛ مشاهده و خرید آنلاین قطعات الکترونیکی و صنعتی با ارسال به سراسر ایران.';
+        $data['seoKeywords'] = 'خرید قطعات الکترونیک, فروشگاه قطعات الکترونیک, قطعات الکترونیکی شیراز, خرید آی سی, خرید مقاومت و خازن, Shiraz electronics';
+        $data['canonicalUrl'] = SeoUrl::route('home');
+        $data['robots'] = 'index,follow';
+        $data['jsonLd'] = [
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'Organization',
+                '@id' => 'https://shirazchip.ir/#organization',
+                'name' => 'شیرازچیپ',
+                'alternateName' => 'ShirazChip',
+                'url' => 'https://shirazchip.ir/',
+                'email' => 'info@shirazchip.ir',
+                'telephone' => '09371426390',
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'چهارراه پارامونت، خیابان قصرالدشت، کوچه 2، ساختمان داور',
+                    'addressLocality' => 'شیراز',
+                    'addressCountry' => 'IR',
+                ],
+            ],
+            [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                '@id' => 'https://shirazchip.ir/#website',
+                'url' => 'https://shirazchip.ir/',
+                'name' => 'شیرازچیپ',
+                'publisher' => ['@id' => 'https://shirazchip.ir/#organization'],
+                'inLanguage' => 'fa-IR',
+            ],
+        ];
 
         // 1. بنرها
         $data['banners'] = Banner::orderBy('sort_order', 'asc')->get();
@@ -65,6 +98,19 @@ class HomeController extends Controller
     {
 
         $data['header_title'] = 'درباره ما';
+        $data['seoTitle'] = 'درباره شیرازچیپ | قطعات الکترونیک و اتوماسیون';
+        $data['seoDescription'] = 'با شیرازچیپ و فعالیت آن در حوزه خدمات الکترونیک، طراحی و تولید تجهیزات صنعتی و اتوماسیون آشنا شوید.';
+        $data['canonicalUrl'] = SeoUrl::route('about');
+        $data['robots'] = 'index,follow';
+        $data['jsonLd'] = [[
+            '@context' => 'https://schema.org',
+            '@type' => 'AboutPage',
+            'url' => SeoUrl::route('about'),
+            'name' => 'درباره شیرازچیپ',
+            'about' => ['@id' => 'https://shirazchip.ir/#organization'],
+            'isPartOf' => ['@id' => 'https://shirazchip.ir/#website'],
+            'inLanguage' => 'fa-IR',
+        ]];
 
         return view('front.about', $data);
     }
@@ -72,6 +118,19 @@ class HomeController extends Controller
     public function contact()
     {
         $data['header_title'] = 'تماس با ما';
+        $data['seoTitle'] = 'تماس با شیرازچیپ | آدرس، تلفن و ایمیل';
+        $data['seoDescription'] = 'راه‌های تماس با شیرازچیپ در شیراز: نشانی دفتر، شماره تلفن و ایمیل.';
+        $data['canonicalUrl'] = SeoUrl::route('contact');
+        $data['robots'] = 'index,follow';
+        $data['jsonLd'] = [[
+            '@context' => 'https://schema.org',
+            '@type' => 'ContactPage',
+            'url' => SeoUrl::route('contact'),
+            'name' => 'تماس با شیرازچیپ',
+            'about' => ['@id' => 'https://shirazchip.ir/#organization'],
+            'isPartOf' => ['@id' => 'https://shirazchip.ir/#website'],
+            'inLanguage' => 'fa-IR',
+        ]];
 
         return view('front.contact', $data);
     }

@@ -16,7 +16,7 @@ class ViewServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer('front.layouts.header', function ($view) {
+        View::composer(['front.layouts.header', 'front.home', 'front.about'], function ($view) {
 
             $categoriesTree = Cache::remember(
                 'front.categories_tree.v1',

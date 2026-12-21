@@ -31,7 +31,7 @@ class ProductSEOController extends Controller
         $products = $query->orderByDesc('id')
             ->skip(($page - 1) * $perPage)
             ->take($perPage)
-            ->with('seo') // eager load seo relation (store DB)
+            ->with(['seo', 'information', 'category']) // SEO and fallback content use separate store/warehouse connections.
             ->get();
 
         // Sort products:
@@ -43,14 +43,12 @@ class ProductSEOController extends Controller
             $bSeo = $b->seo;
 
             $aIncomplete = !$aSeo
-                || trim($aSeo->meta_title) === ''
-                || trim($aSeo->meta_description) === ''
-                || trim($aSeo->meta_keywords) === '';
+                || trim((string) $aSeo->meta_title) === ''
+                || trim((string) $aSeo->meta_description) === '';
 
             $bIncomplete = !$bSeo
-                || trim($bSeo->meta_title) === ''
-                || trim($bSeo->meta_description) === ''
-                || trim($bSeo->meta_keywords) === '';
+                || trim((string) $bSeo->meta_title) === ''
+                || trim((string) $bSeo->meta_description) === '';
 
             // Incomplete first
             if ($aIncomplete !== $bIncomplete) {
@@ -89,6 +87,8 @@ class ProductSEOController extends Controller
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
         ]);
+
+        abort_unless(Product::where('part_number', $data['product_part_number'])->exists(), 404);
 
         // Find or create by product_part_number
         $seo = ProductSEO::updateOrCreate(

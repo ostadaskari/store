@@ -28,7 +28,8 @@ class AuthController extends Controller
 
         $remember = !empty($request->remember) ? true : false;
         if(Auth::attempt(['email' => $request->email, 'password' => $request->password, 'is_admin' => 1, 'status' => 0, 'is_delete' => 0], $remember)){
-            return redirect('admin/dashboard');
+            $request->session()->regenerate();
+            return redirect()->intended('/admin/dashboard');
         }else{
             return redirect()->back()->with('error', "ایمیل یا پسوورد شما معتبر نمیباشد!");
         }

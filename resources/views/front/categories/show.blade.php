@@ -56,7 +56,10 @@
 
             {{-- Main content --}}
             <div class="col-md-9 px-0" style="background-color: #fff;">
-
+                <h1 class="h4 mb-3 px-2 sc-category-title">{{ $category->name }}</h1>
+                @if (trim((string) ($categorySeo?->seo_description ?? '')) !== '')
+                    <div class="px-2 mb-3">{{ $categorySeo->seo_description }}</div>
+                @endif
 
                 {{-- Subcategories --}}
                 @if ($subcategories->count())
