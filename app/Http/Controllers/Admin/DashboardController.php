@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Ipe\Sdk\Facades\SmsIr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Morilog\Jalali\Jalalian;
 
 class DashboardController extends Controller
@@ -17,11 +19,19 @@ class DashboardController extends Controller
         $data['header_title'] = "داشبورد ادمین";
 
         /** ---- SMS Credit ---- **/
-        $response = SmsIr::getCredit();
-        $credit = $response->status ? (int) $response->data : 0;
+        try {
+            $credit = Cache::remember('smsir.dashboard_credit', now()->addMinutes(5), function () {
+                $response = SmsIr::getCredit();
+
+                return $response->status ? (int) $response->data : null;
+            });
+        } catch (\Throwable $e) {
+            Log::warning('SMS credit lookup failed', ['exception' => get_class($e)]);
+            $credit = null;
+        }
 
         $data['sms_credit'] = $credit;
-        $data['low_credit'] = $credit < 100;
+        $data['low_credit'] = $credit !== null && $credit < 100;
 
         /** ---- Basic Stats ---- **/
         $data['orders_count'] = Order::count();

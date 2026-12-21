@@ -119,9 +119,9 @@
                                     <div class="pe-3">
                                         <h5
                                             class="card-title text-start"
-                                            title="{{ $low_credit ? 'موجودی کم! لطفاً شارژ کنید.' : 'موجودی پیامک کافی است.' }}"
-                                            style="cursor:pointer; color: {{ $sms_credit < 100 ? '#e53935' : '#2e7d32' }};">
-                                            {{ number_format($sms_credit) }} پیامک
+                                            title="{{ $sms_credit === null ? 'وضعیت اعتبار پیامک فعلاً در دسترس نیست.' : ($low_credit ? 'موجودی کم! لطفاً شارژ کنید.' : 'موجودی پیامک کافی است.') }}"
+                                            style="cursor:pointer; color: {{ $sms_credit === null ? '#667085' : ($low_credit ? '#e53935' : '#2e7d32') }};">
+                                            {{ $sms_credit === null ? 'نامشخص' : number_format($sms_credit) . ' پیامک' }}
                                         </h5>
 
                                         <p class="card-text">مانده اعتبار پیامکی</p>

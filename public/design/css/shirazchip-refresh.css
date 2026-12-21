@@ -1,4 +1,10 @@
 /* ShirazChip storefront refresh: shared surfaces and responsive refinements. */
+:root {
+    --sc-gold: #ffbf00;
+    --sc-navy: #123458;
+    --sc-green: #85c79a;
+    --icon-color: #123458;
+}
 
 .sc-home-hero,
 .sc-category-section {
@@ -87,16 +93,19 @@
 }
 
 .sc-button--primary {
-    background: var(--sc-gold);
-    color: var(--sc-navy);
+    background: var(--sc-gold, #ffbf00);
+    color: var(--sc-navy, #123458);
     box-shadow: 0 5px 15px rgba(255, 191, 0, .2);
 }
 
 .sc-button--primary:hover,
 .sc-button--primary:focus-visible {
     background: #e8ad00;
-    color: var(--sc-navy);
+    color: var(--sc-navy, #123458);
 }
+.sc-home-hero .sc-button--primary { background-color: #ffbf00; color: #123458; }
+.sc-home-hero .sc-button--primary:hover,
+.sc-home-hero .sc-button--primary:focus-visible { background-color: #e8ad00; color: #123458; }
 
 .sc-button--secondary {
     border-color: rgba(18, 52, 88, .18);
@@ -1149,6 +1158,7 @@
     border-radius: 10px;
     transition: background .2s, color .2s, transform .2s;
 }
+.sc-header-nav ul.ruby-menu > li > a svg { fill: #123458; }
 .sc-header-nav ul.ruby-menu > li > a:hover,
 .sc-header-nav ul.ruby-menu > li:hover > a,
 .sc-header-nav ul.ruby-menu > li > a:focus-visible {

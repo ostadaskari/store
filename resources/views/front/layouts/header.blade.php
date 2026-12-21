@@ -22,8 +22,8 @@
 
 
     <!-- style -->
-    <link rel="stylesheet" href="{{ asset('design/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('design/css/shirazchip-refresh.css') }}?v=storefront-4">
+    <link rel="stylesheet" href="{{ asset('design/css/style.css') }}?v=storefront-5">
+    <link rel="stylesheet" href="{{ asset('design/css/shirazchip-refresh.css') }}?v=storefront-5">
     <link rel="icon" href="{{asset('design/image/favicon-3.webp')}}" type="image/webp">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @yield('style')
