@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preload" href="{{ asset('design/font/Shabnam-Medium-FD.woff') }}" as="font" type="font/woff" crossorigin>
     @include('front.partials.seo_metadata', [
         'seoTitle' => $seoTitle ?? (!empty($header_title) ? $header_title . ' | شیرازچیپ' : 'شیرازچیپ | قطعات الکترونیک'),
         'seoDescription' => $seoDescription ?? 'مشاهده محصولات و خدمات شیرازچیپ.',
@@ -22,8 +23,8 @@
 
 
     <!-- style -->
-    <link rel="stylesheet" href="{{ asset('design/css/style.css') }}?v=storefront-5">
-    <link rel="stylesheet" href="{{ asset('design/css/shirazchip-refresh.css') }}?v=storefront-5">
+    <link rel="stylesheet" href="{{ asset('design/css/style.css') }}?v=storefront-6">
+    <link rel="stylesheet" href="{{ asset('design/css/shirazchip-refresh.css') }}?v=storefront-6">
     <link rel="icon" href="{{asset('design/image/favicon-3.webp')}}" type="image/webp">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @yield('style')

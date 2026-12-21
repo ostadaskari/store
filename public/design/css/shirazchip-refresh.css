@@ -1,8 +1,16 @@
 /* ShirazChip storefront refresh: shared surfaces and responsive refinements. */
 :root {
     --sc-gold: #ffbf00;
-    --sc-navy: #123458;
     --sc-green: #85c79a;
+    --sc-teal: #4e8d9c;
+    --sc-navy: #123458;
+    --sc-lime: #edf7bd;
+    --sc-ink: #1d2939;
+    --sc-muted: #667085;
+    --sc-surface: #fff;
+    --sc-canvas: #f7f9fb;
+    --sc-border: #e3e9ef;
+    --sc-shadow: 0 10px 28px rgba(18, 52, 88, .08);
     --icon-color: #123458;
 }
 

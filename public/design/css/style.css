@@ -18,14 +18,15 @@
 
 @font-face {
   font-family: 'Shabnam';
-  src: url('../font/Shabnam-Medium-FD.eot') format('eot'),
-       url('../font/Shabnam-Medium-FD.woff') format('woff');
+  src: url('../font/Shabnam-Medium-FD.woff') format('woff');
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 @font-face{
   font-family: 'Roboto';
   src:url('../font/Roboto-Mono-regular.woff') format('woff');
+  font-display: swap;
 }
 
 *{
