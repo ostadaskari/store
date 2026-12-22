@@ -33,7 +33,7 @@ class Image extends Model
     {
         $path = ltrim($this->file_path, '/');
 
-        $baseUrl = rtrim(env('MEGABAG_URL', 'http://localhost/megabag'), '/');
+        $baseUrl = rtrim(config('services.megabag.base_url', 'http://localhost/megabag'), '/');
 
         return "{$baseUrl}/{$path}";
     }

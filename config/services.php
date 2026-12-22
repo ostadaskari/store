@@ -25,6 +25,9 @@ return [
         'template' => env('SMSIR_TEMPLATE_ID'),
         'template_order' => env('SMSIR_TEMPLATE_ORDER_ID'),
     ],
+    'megabag' => [
+        'base_url' => env('MEGABAG_URL', 'http://localhost/megabag'),
+    ],
     'behpardasht' => [
         'terminal_id' => env('BEHPARDASHT_TERMINAL_ID'),
         'username'    => env('BEHPARDASHT_USERNAME'),
